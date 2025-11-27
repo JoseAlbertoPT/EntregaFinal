@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<body>
+<!-- Fragment del Footer -->
+<footer th:fragment="footer" style="background: linear-gradient(135deg, #2d3748 0%, #1a202c 100%); color: white; padding: 30px 0; text-align: center; margin-top: 50px;">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <h5><i class="bi bi-car-front-fill"></i> LEGENDANY</h5>
+                <p class="text-muted">Tu tienda de carros de confianza</p>
+            </div>
+            <div class="col-md-4 mb-3">
+                <h5>Enlaces</h5>
+                <ul class="list-unstyled">
+                    <li><a href="/" class="text-light text-decoration-none">Inventario</a></li>
+                    <li><a href="/tienda" class="text-light text-decoration-none">Tienda</a></li>
+                    <li><a href="/carrito" class="text-light text-decoration-none">Carrito</a></li>
+                </ul>
+            </div>
+            <div class="col-md-4 mb-3">
+                <h5>Contacto</h5>
+                <p class="text-muted">
+                    <i class="bi bi-envelope"></i> info@legendany.com<br>
+                    <i class="bi bi-telephone"></i> +52 777 123 4567
+                </p>
+            </div>
+        </div>
+        <hr style="border-color: rgba(255,255,255,0.2);">
+        <p class="mb-0 text-muted">
+            &copy; 2024 LEGENDANY. Todos los derechos reservados.
+        </p>
+    </div>
+</footer>
+</body>
+</html>

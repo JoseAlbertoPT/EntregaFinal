@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="es">
+<body>
+<!-- Fragment del Navbar -->
+<nav th:fragment="navbar" class="navbar navbar-expand-lg navbar-dark fixed-top" style="background: linear-gradient(135deg, #2d3748 0%, #1a202c 100%); box-shadow: 0 4px 20px rgba(0,0,0,0.3);">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="/" style="font-weight: 700; font-size: 1.5rem;">
+            <i class="bi bi-car-front-fill"></i> LEGENDANY
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto align-items-center gap-2">
+
+                <!-- ✅ INVENTARIO - SOLO ADMIN -->
+                <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+                    <a href="/productos" class="btn-nuevo nav-link-text">
+                        <i class="bi bi-box-seam"></i> <span>Inventario</span>
+                    </a>
+                </li>
+
+                <!-- ✅ ANALYTICS - SOLO ADMIN -->
+                <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+                    <a href="/analytics/compras" class="btn-nuevo nav-link-text" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                        <i class="bi bi-graph-up-arrow"></i> <span data-i18n="nav.analytics">Analytics</span>
+                    </a>
+                </li>
+
+                <!-- FAVORITOS - Solo usuarios autenticados -->
+                <li class="nav-item" sec:authorize="isAuthenticated()">
+                    <a href="/favoritos" class="btn-nuevo nav-link-text">
+                        <i class="bi bi-heart-fill"></i> <span data-i18n="nav.favorites">Favoritos</span>
+                    </a>
+                </li>
+
+                <!-- TIENDA - Solo usuarios autenticados -->
+                <li class="nav-item" sec:authorize="isAuthenticated()">
+                    <a href="/tienda" class="btn-nuevo nav-link-text" style="background: linear-gradient(135deg, #fb8332 0%, #d9534f 100%);">
+                        <i class="bi bi-shop"></i> <span data-i18n="nav.store">Tienda</span>
+                    </a>
+                </li>
+
+                <!-- CARRITO - Solo usuarios autenticados -->
+                <li class="nav-item" sec:authorize="isAuthenticated()">
+                    <a href="/carrito" class="btn-nuevo position-relative nav-link-text" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                        <i class="bi bi-cart-fill"></i> <span data-i18n="nav.cart">Carrito</span>
+                        <span id="cart-count-navbar"
+                              th:if="${carritoCount != null and carritoCount > 0}"
+                              th:text="${carritoCount}"
+                              class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                              style="font-size: 0.7rem; display: none;">
+                            0
+                        </span>
+                    </a>
+                </li>
+
+                <!-- 🌐 Selector de Idiomas -->
+                <li class="nav-item dropdown ms-2">
+                    <a class="btn-nuevo dropdown-toggle d-flex align-items-center" href="#" id="languageDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                        <i class="bi bi-globe" style="font-size: 1.2rem; margin-right: 8px;"></i>
+                        <span id="current-language">Español</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end language-dropdown-simple" aria-labelledby="languageDropdown">
+                        <li class="dropdown-header">
+                            <i class="bi bi-translate"></i> <span data-i18n="nav.selectLanguage">Seleccionar Idioma</span>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <a class="dropdown-item language-option" href="#" data-lang="es" data-name="Español">
+                                <i class="bi bi-check-circle-fill text-success me-2 lang-check"></i>
+                                <span>🇪🇸 Español</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item language-option" href="#" data-lang="en" data-name="English">
+                                <i class="bi bi-circle me-2 lang-check" style="opacity: 0;"></i>
+                                <span>🇺🇸 English</span>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <!-- Usuario Dropdown - Solo autenticados -->
+                <li class="nav-item dropdown ms-2" sec:authorize="isAuthenticated()">
+                    <a class="btn-nuevo dropdown-toggle d-flex align-items-center" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                        <i class="bi bi-person-circle" style="font-size: 1.2rem; margin-right: 8px;"></i>
+                        <span id="username-display" sec:authentication="name">Usuario</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                        <li>
+                            <a class="dropdown-item" href="/perfil">
+                                <i class="bi bi-person-fill"></i> <span data-i18n="nav.profile">Mi Perfil</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="/pedido/mis-pedidos">
+                                <i class="bi bi-bag-fill"></i> <span data-i18n="nav.orders">Mis Pedidos</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="/configuracion">
+                                <i class="bi bi-gear-fill"></i> <span data-i18n="nav.settings">Configuración</span>
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <form th:action="@{/logout}" method="post" style="margin: 0;">
+                                <button type="submit" class="dropdown-item text-danger" style="border: none; background: none; width: 100%; text-align: left;">
+                                    <i class="bi bi-box-arrow-right"></i> <span data-i18n="nav.logout">Cerrar Sesión</span>
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </li>
+
+                <!-- Si no está autenticado -->
+                <li class="nav-item" sec:authorize="!isAuthenticated()">
+                    <a href="/login" class="btn-nuevo nav-link-text" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                        <i class="bi bi-box-arrow-in-right"></i> <span data-i18n="nav.login">Iniciar Sesión</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Script Fragment -->
+<script th:fragment="navbar-script">
+    // (El resto del script permanece igual)
+    const translations = {
+        es: {
+            'nav.inventory': 'Inventario',
+            'nav.favorites': 'Favoritos',
+            'nav.store': 'Tienda',
+            'nav.cart': 'Carrito',
+            'nav.selectLanguage': 'Seleccionar Idioma',
+            'nav.profile': 'Mi Perfil',
+            'nav.orders': 'Mis Pedidos',
+            'nav.analytics': 'Analytics',
+            'nav.settings': 'Configuración',
+            'nav.logout': 'Cerrar Sesión',
+            'nav.login': 'Iniciar Sesión'
+        },
+        en: {
+            'nav.inventory': 'Inventory',
+            'nav.favorites': 'Favorites',
+            'nav.store': 'Store',
+            'nav.cart': 'Cart',
+            'nav.selectLanguage': 'Select Language',
+            'nav.profile': 'My Profile',
+            'nav.orders': 'My Orders',
+            'nav.analytics': 'Analytics',
+            'nav.settings': 'Settings',
+            'nav.logout': 'Log Out',
+            'nav.login': 'Login'
+        }
+    };
+
+    function actualizarContadorCarrito() {
+        fetch('/api/carrito/count')
+            .then(response => response.json())
+            .then(data => {
+                const badge = document.getElementById('cart-count-navbar');
+                if (badge) {
+                    if (data.count > 0) {
+                        badge.textContent = data.count;
+                        badge.style.display = 'inline-block';
+                        badge.style.animation = 'none';
+                        setTimeout(() => {
+                            badge.style.animation = 'pulse 0.5s ease';
+                        }, 10);
+                    } else {
+                        badge.style.display = 'none';
+                    }
+                }
+                console.log('🔄 Contador del carrito actualizado:', data.count);
+            })
+            .catch(error => {
+                console.warn('No se pudo actualizar el contador del carrito:', error);
+            });
+    }
+
+    function changeLanguage(lang) {
+        const langTexts = translations[lang];
+        if (!langTexts) {
+            console.error('Idioma no encontrado:', lang);
+            return;
+        }
+        document.querySelectorAll('[data-i18n]').forEach(element => {
+            const key = element.getAttribute('data-i18n');
+            if (langTexts[key]) {
+                element.textContent = langTexts[key];
+            }
+        });
+        localStorage.setItem('selectedLanguage', lang);
+        console.log('✅ Idioma cambiado a:', lang);
+    }
+
+    function initLanguageSelector() {
+        const languageOptions = document.querySelectorAll('.language-option');
+        const currentLanguageSpan = document.getElementById('current-language');
+        const savedLanguage = localStorage.getItem('selectedLanguage') || 'es';
+        const languageNames = { es: 'Español', en: 'English' };
+
+        currentLanguageSpan.textContent = languageNames[savedLanguage];
+        changeLanguage(savedLanguage);
+
+        languageOptions.forEach(option => {
+            const check = option.querySelector('.lang-check');
+            if (option.dataset.lang === savedLanguage) {
+                check.classList.remove('bi-circle');
+                check.classList.add('bi-check-circle-fill', 'text-success');
+                check.style.opacity = '1';
+            } else {
+                check.classList.remove('bi-check-circle-fill', 'text-success');
+                check.classList.add('bi-circle');
+                check.style.opacity = '0';
+            }
+        });
+
+        languageOptions.forEach(option => {
+            option.addEventListener('click', function(e) {
+                e.preventDefault();
+                const selectedLang = this.dataset.lang;
+                const selectedName = this.dataset.name;
+                changeLanguage(selectedLang);
+                currentLanguageSpan.textContent = selectedName;
+                languageOptions.forEach(opt => {
+                    const check = opt.querySelector('.lang-check');
+                    if (opt.dataset.lang === selectedLang) {
+                        check.classList.remove('bi-circle');
+                        check.classList.add('bi-check-circle-fill', 'text-success');
+                        check.style.opacity = '1';
+                    } else {
+                        check.classList.remove('bi-check-circle-fill', 'text-success');
+                        check.classList.add('bi-circle');
+                        check.style.opacity = '0';
+                    }
+                });
+                showLanguageNotification(selectedName);
+                const dropdown = bootstrap.Dropdown.getInstance(document.getElementById('languageDropdown'));
+                if (dropdown) dropdown.hide();
+            });
+        });
+    }
+
+    function showLanguageNotification(languageName) {
+        const notification = document.createElement('div');
+        notification.className = 'language-notification';
+        notification.innerHTML = `
+            <i class="bi bi-check-circle-fill"></i>
+            <span>${translations[localStorage.getItem('selectedLanguage') || 'es']['nav.selectLanguage']}: <strong>${languageName}</strong></span>
+        `;
+        document.body.appendChild(notification);
+        setTimeout(() => notification.classList.add('show'), 10);
+        setTimeout(() => {
+            notification.classList.remove('show');
+            setTimeout(() => notification.remove(), 300);
+        }, 3000);
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('✅ Navbar cargado correctamente');
+        actualizarContadorCarrito();
+        initLanguageSelector();
+        setInterval(actualizarContadorCarrito, 30000);
+    });
+
+    window.addEventListener('carritoActualizado', function() {
+        console.log('📢 Evento carritoActualizado recibido');
+        actualizarContadorCarrito();
+    });
+</script>
+
+<!-- (Los estilos permanecen iguales) -->
+</body>
+</html>

@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mis Pedidos - LEGENDANY</title>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Rubik', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding-top: 100px;
+            padding-bottom: 50px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        h1 {
+            color: white;
+            font-weight: 700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin: 0;
+        }
+
+        .btn-export-excel {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+            font-size: 1rem;
+        }
+
+        .btn-export-excel:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(40, 167, 69, 0.4);
+            color: white;
+        }
+
+        .btn-pdf-pedido {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+            font-size: 0.95rem;
+        }
+
+        .btn-pdf-pedido:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(220, 53, 69, 0.4);
+            color: white;
+        }
+
+        .pedido-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: all 0.3s;
+        }
+
+        .pedido-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+
+        .pedido-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e2e8f0;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .pedido-numero {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #667eea;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .pedido-fecha {
+            color: #6c757d;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .estado-badge {
+            padding: 10px 25px;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .estado-CONFIRMADO { background: #d4edda; color: #155724; }
+        .estado-ENVIADO { background: #d1ecf1; color: #0c5460; }
+        .estado-ENTREGADO { background: #d1f2eb; color: #0c5460; }
+        .estado-PENDIENTE { background: #fff3cd; color: #856404; }
+        .estado-CANCELADO { background: #f8d7da; color: #721c24; }
+
+        .pedido-detalles {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .detalle-grupo {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .detalle-grupo h6 {
+            color: #667eea;
+            font-weight: 600;
+            font-size: 0.85rem;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .detalle-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #2d3748;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        .detalle-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .detalle-item i {
+            color: #667eea;
+            font-size: 1.1rem;
+            width: 20px;
+        }
+
+        /* SECCIÓN DE PRODUCTOS MEJORADA */
+        .productos-lista {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+
+        .productos-lista h6 {
+            color: #667eea;
+            font-weight: 600;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1rem;
+        }
+
+        .producto-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #dee2e6;
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            transition: all 0.2s;
+        }
+
+        .producto-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .producto-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+
+        .producto-info {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        /* ✅ ICONO Y IMAGEN DEL PRODUCTO */
+        .producto-icono {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .producto-icono i {
+            position: absolute;
+            z-index: 1;
+            opacity: 0.3;
+        }
+
+        .producto-icono img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: relative;
+            z-index: 2;
+        }
+
+        .producto-detalles {
+            flex: 1;
+        }
+
+        .producto-nombre {
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 4px;
+            font-size: 1rem;
+        }
+
+        .producto-cantidad {
+            color: #6c757d;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .producto-precio {
+            font-weight: 700;
+            color: #28a745;
+            font-size: 1.2rem;
+            text-align: right;
+        }
+
+        .pedido-total {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #667eea;
+        }
+
+        .total-label {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #6c757d;
+        }
+
+        .total-amount {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #28a745;
+        }
+
+        .btn-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .btn-ver-detalle {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+            font-size: 0.95rem;
+        }
+
+        .btn-ver-detalle:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+            color: white;
+        }
+
+        .btn-excel-pedido {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+            font-size: 0.95rem;
+        }
+
+        .btn-excel-pedido:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.4);
+            color: white;
+        }
+
+        .no-pedidos {
+            text-align: center;
+            background: white;
+            padding: 80px 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .no-pedidos i {
+            font-size: 5rem;
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .no-pedidos h3 {
+            color: #2d3748;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding-top: 80px;
+            }
+
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .pedido-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .pedido-detalles {
+                grid-template-columns: 1fr;
+            }
+
+            .producto-item {
+                flex-direction: column;
+                text-align: center;
+                gap: 10px;
+            }
+
+            .producto-info {
+                flex-direction: column;
+            }
+
+            .pedido-total {
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+            }
+
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .btn-actions {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .btn-ver-detalle,
+            .btn-excel-pedido,
+            .btn-pdf-pedido {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<div th:replace="~{layout/navbar :: navbar}"></div>
+
+<div class="container">
+    <!-- Header con botón de exportar -->
+    <div class="page-header">
+        <h1>
+            <i class="bi bi-bag-check-fill"></i> Mis Pedidos
+        </h1>
+
+        <!-- Botones de exportación -->
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;" th:if="${pedidos != null and !pedidos.isEmpty()}">
+            <!-- Botón Excel -->
+            <a href="/pedido/exportar/excel" class="btn-export-excel">
+                <i class="bi bi-file-earmark-spreadsheet"></i> Exportar a Excel
+            </a>
+
+            <!-- Botón PDF -->
+            <a href="/pedido/exportar/pdf" class="btn-export-excel" style="background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);">
+                <i class="bi bi-file-earmark-pdf"></i> Exportar a PDF
+            </a>
+        </div>
+    </div>
+
+    <!-- Mensajes -->
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        <span th:text="${mensaje}">Error</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle-fill"></i>
+        <span th:text="${mensaje}">Éxito</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <!-- Lista de pedidos -->
+    <div th:if="${pedidos != null and !pedidos.isEmpty()}">
+        <div th:each="pedido : ${pedidos}" class="pedido-card">
+            <!-- Header del pedido -->
+            <div class="pedido-header">
+                <div>
+                    <div class="pedido-numero">
+                        <i class="bi bi-receipt-cutoff"></i>
+                        <span th:text="${pedido.numeroPedido}">ORD-123456</span>
+                    </div>
+                    <div class="pedido-fecha">
+                        <i class="bi bi-calendar3"></i>
+                        <span th:text="${#temporals.format(pedido.fechaPedido, 'dd/MM/yyyy HH:mm')}">01/01/2024 10:30</span>
+                    </div>
+                </div>
+                <span class="estado-badge"
+                      th:classappend="${'estado-' + pedido.estado}">
+                    <i class="bi bi-check-circle-fill"></i>
+                    <span th:text="${pedido.estado}">CONFIRMADO</span>
+                </span>
+            </div>
+
+            <!-- Detalles del pedido -->
+            <div class="pedido-detalles">
+                <!-- Información de pago -->
+                <div class="detalle-grupo">
+                    <h6><i class="bi bi-credit-card"></i> Pago</h6>
+                    <div class="detalle-item">
+                        <i class="bi bi-wallet2"></i>
+                        <span th:text="${pedido.metodoPago}">Tarjeta de Crédito</span>
+                    </div>
+                    <div class="detalle-item" th:if="${pedido.numeroTarjeta}">
+                        <i class="bi bi-credit-card-2-front"></i>
+                        <span th:text="${pedido.numeroTarjeta}">**** 1234</span>
+                    </div>
+                </div>
+
+                <!-- Información de envío -->
+                <div class="detalle-grupo">
+                    <h6><i class="bi bi-truck"></i> Envío</h6>
+                    <div class="detalle-item">
+                        <i class="bi bi-geo-alt"></i>
+                        <span th:text="${pedido.direccionCiudad + ', ' + pedido.direccionEstado}">Ciudad, Estado</span>
+                    </div>
+                    <div class="detalle-item">
+                        <i class="bi bi-telephone"></i>
+                        <span th:text="${pedido.direccionTelefono}">777-123-4567</span>
+                    </div>
+                </div>
+
+                <!-- Información del pedido -->
+                <div class="detalle-grupo">
+                    <h6><i class="bi bi-box-seam"></i> Resumen</h6>
+                    <div class="detalle-item">
+                        <i class="bi bi-basket"></i>
+                        <span>
+                            <span th:text="${pedido.detalles != null ? pedido.detalles.size() : 0}">0</span> producto(s)
+                        </span>
+                    </div>
+                    <div class="detalle-item">
+                        <i class="bi bi-truck"></i>
+                        <span>Envío: $<span th:text="${#numbers.formatDecimal(pedido.costoEnvio, 1, 2)}">500.00</span></span>
+                    </div>
+                </div>
+            </div>
+
+            <!--  LISTA DE PRODUCTOS CON IMÁGENES -->
+            <div class="productos-lista" th:if="${pedido.detalles != null and !pedido.detalles.isEmpty()}">
+                <h6>
+                    <i class="bi bi-cart-check-fill"></i> Productos en este pedido
+                </h6>
+                <div th:each="detalle : ${pedido.detalles}" class="producto-item">
+                    <div class="producto-info">
+                        <!--  Ícono/Imagen del producto -->
+                        <div class="producto-icono">
+                            <i class="bi bi-box-seam-fill"></i>
+                            <img th:if="${detalle.producto != null and detalle.producto.imagenes != null}"
+                                 th:src="@{${detalle.producto.imagenes}}"
+                                 alt="Producto"
+                                 onerror="this.style.display='none'">
+                        </div>
+                        <div class="producto-detalles">
+                            <div class="producto-nombre" th:text="${detalle.producto != null ? detalle.producto.nombre : 'Producto'}">
+                                Producto
+                            </div>
+                            <div class="producto-cantidad">
+                                <i class="bi bi-x"></i>
+                                <strong th:text="${detalle.cantidad}">1</strong> unidad(es) ×
+                                $<span th:text="${#numbers.formatDecimal(detalle.precioUnitario, 1, 2)}">0.00</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="producto-precio">
+                        $<span th:text="${#numbers.formatDecimal(detalle.subtotal, 1, 2)}">0.00</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Total y acciones -->
+            <div class="pedido-total">
+                <div class="total-label">Total Pagado:</div>
+                <div class="total-amount">
+                    $<span th:text="${#numbers.formatDecimal(pedido.total, 1, 2)}">0.00</span>
+                </div>
+            </div>
+
+            <!-- Botones de acción -->
+            <div class="btn-actions">
+                <a th:href="@{/checkout/confirmacion/{id}(id=${pedido.id})}" class="btn-ver-detalle">
+                    <i class="bi bi-eye"></i> Ver Ticket
+                </a>
+
+                <!-- Botón Excel -->
+                <a th:href="@{/pedido/exportar/excel/{id}(id=${pedido.id})}" class="btn-excel-pedido">
+                    <i class="bi bi-file-earmark-excel"></i> Excel
+                </a>
+
+                <!-- Botón PDF -->
+                <a th:href="@{/pedido/exportar/pdf/{id}(id=${pedido.id})}" class="btn-pdf-pedido">
+                    <i class="bi bi-file-earmark-pdf"></i> PDF
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sin pedidos -->
+    <div th:if="${pedidos == null or pedidos.isEmpty()}" class="no-pedidos">
+        <i class="bi bi-cart-x"></i>
+        <h3>No tienes pedidos aún</h3>
+        <p class="text-muted" style="margin-bottom: 30px;">Realiza tu primera compra en la tienda</p>
+        <a href="/tienda" class="btn-ver-detalle">
+            <i class="bi bi-shop"></i> Ir a la Tienda
+        </a>
+    </div>
+</div>
+
+<!-- FOOTER -->
+<div th:replace="~{layout/footer :: footer}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script th:replace="~{layout/navbar :: navbar-script}"></script>
+
+<script>
+    console.log(' Página de Mis Pedidos cargada');
+
+    // Auto-cerrar alertas después de 5 segundos
+    setTimeout(() => {
+        const alerts = document.querySelectorAll('.alert');
+        alerts.forEach(alert => {
+            const bsAlert = new bootstrap.Alert(alert);
+            bsAlert.close();
+        });
+    }, 5000);
+</script>
+
+</body>
+</html>

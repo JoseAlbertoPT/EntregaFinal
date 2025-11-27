@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="_csrf" th:content="${_csrf?.token}" content=""/>
+    <meta name="_csrf_header" th:content="${_csrf?.headerName}" content=""/>
+    <title>Carrito - LEGENDANY</title>
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Rubik', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding-top: 80px;
+        }
+
+        .btn-nuevo {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.95rem;
+        }
+
+        .btn-nuevo:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+            color: white;
+        }
+
+        .main-container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            margin: 20px auto;
+            max-width: 1400px;
+        }
+
+        .carrito-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #667eea;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .carrito-header h1 {
+            color: #667eea;
+            margin: 0;
+            font-weight: 700;
+        }
+
+        .btn-seguir-comprando {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-seguir-comprando:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+            color: white;
+        }
+
+        .item-carrito {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+
+        .item-carrito:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .item-imagen {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2rem;
+            flex-shrink: 0;
+        }
+
+        .item-info {
+            flex: 1;
+        }
+
+        .item-nombre {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 5px;
+        }
+
+        .item-sku {
+            color: #6c757d;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+        }
+
+        .item-precio {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .item-cantidad {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-cantidad {
+            background: #667eea;
+            color: white;
+            border: none;
+            width: 35px;
+            height: 35px;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-cantidad:hover {
+            background: #764ba2;
+            transform: scale(1.1);
+        }
+
+        .input-cantidad {
+            width: 60px;
+            text-align: center;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            padding: 8px;
+            font-weight: 700;
+        }
+
+        .btn-eliminar {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-eliminar:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+            color: white;
+        }
+
+        .carrito-vacio {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6c757d;
+        }
+
+        .carrito-vacio i {
+            font-size: 5rem;
+            margin-bottom: 20px;
+            color: #667eea;
+        }
+
+        .carrito-vacio h3 {
+            margin-bottom: 10px;
+        }
+
+        .resumen-carrito {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-top: 30px;
+        }
+
+        .resumen-carrito h4 {
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .resumen-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.3);
+            font-size: 1.1rem;
+        }
+
+        .resumen-total {
+            display: flex;
+            justify-content: space-between;
+            padding: 20px 0 10px 0;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .btn-comprar {
+            width: 100%;
+            background: white;
+            color: #667eea;
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-top: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: block;
+            text-align: center;
+        }
+
+        .btn-comprar:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(255,255,255,0.3);
+            color: #667eea;
+        }
+
+        .btn-vaciar {
+            width: 100%;
+            background: transparent;
+            color: white;
+            border: 2px solid white;
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 1rem;
+            margin-top: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-vaciar:hover {
+            background: white;
+            color: #667eea;
+        }
+
+        footer {
+            background: linear-gradient(135deg, #2d3748 0%, #1a202c 100%);
+            color: white;
+            padding: 30px 0;
+            text-align: center;
+            margin-top: 50px;
+        }
+
+        @media (max-width: 768px) {
+            body { padding-top: 70px; }
+            .carrito-header { flex-direction: column; }
+            .carrito-header h1 { font-size: 1.5rem; }
+            .item-carrito {
+                flex-direction: column;
+                text-align: center;
+            }
+            .item-cantidad {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<div th:replace="~{layout/navbar :: navbar}"></div>
+
+<!-- CONTENIDO PRINCIPAL -->
+<div class="container">
+    <div class="main-container">
+        <div class="carrito-header">
+            <h1><i class="bi bi-cart-fill"></i> Mi Carrito</h1>
+            <a href="/tienda" class="btn-seguir-comprando">
+                <i class="bi bi-arrow-left"></i> Seguir Comprando
+            </a>
+        </div>
+
+        <!-- Mensajes -->
+        <div th:if="${error}" class="alert alert-danger" th:text="${mensaje}"></div>
+        <div th:if="${success}" class="alert alert-success" th:text="${mensaje}"></div>
+
+        <!-- Items del carrito -->
+        <div id="carrito-items">
+            <!-- Los items se cargarán aquí -->
+        </div>
+
+        <!-- Carrito vacío -->
+        <div id="carrito-vacio" class="carrito-vacio" style="display: none;">
+            <i class="bi bi-cart-x"></i>
+            <h3>Tu carrito está vacío</h3>
+            <p>Agrega productos desde la tienda</p>
+            <a href="/tienda" class="btn-seguir-comprando mt-3">
+                <i class="bi bi-shop"></i> Ir a la Tienda
+            </a>
+        </div>
+
+        <!-- Resumen del carrito -->
+        <div id="resumen-container" style="display: none;">
+            <div class="resumen-carrito">
+                <h4><i class="bi bi-receipt"></i> Resumen de Compra</h4>
+                <div class="resumen-item">
+                    <span>Subtotal:</span>
+                    <span id="subtotal">$0.00</span>
+                </div>
+                <div class="resumen-item">
+                    <span>IVA (16%):</span>
+                    <span id="iva">$0.00</span>
+                </div>
+                <div class="resumen-item">
+                    <span>Envío:</span>
+                    <span>Gratis</span>
+                </div>
+                <div class="resumen-total">
+                    <span>Total:</span>
+                    <span id="total">$0.00</span>
+                </div>
+
+                <!--  BOTÓN CORREGIDO - Redirección directa al checkout -->
+                <a href="/checkout" class="btn-comprar">
+                    <i class="bi bi-credit-card"></i> Proceder al Pago
+                </a>
+
+                <form method="POST" action="/carrito/vaciar" id="form-vaciar" style="margin: 0;">
+                    <input type="hidden" name="_csrf" th:value="${_csrf?.token}">
+                    <button type="submit" class="btn-vaciar"
+                            onclick="return confirm('¿Estás seguro de vaciar el carrito?')">
+                        <i class="bi bi-trash"></i> Vaciar Carrito
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- FOOTER -->
+<div th:replace="~{layout/footer :: footer}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script th:replace="~{layout/navbar :: navbar-script}"></script>
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    //  OBTENER DATOS DEL BACKEND (Thymeleaf)
+    const carritoItems = /*[[${carrito}]]*/ [];
+    const subtotalBackend = /*[[${subtotal}]]*/ 0;
+    const ivaBackend = /*[[${iva}]]*/ 0;
+    const totalBackend = /*[[${total}]]*/ 0;
+
+    console.log('🛒 Carrito cargado desde backend:', carritoItems);
+    console.log('💰 Subtotal:', subtotalBackend, 'IVA:', ivaBackend, 'Total:', totalBackend);
+
+    document.addEventListener('DOMContentLoaded', function() {
+        cargarCarrito();
+        actualizarContadorNavbar();
+    });
+
+    function cargarCarrito() {
+        const container = document.getElementById('carrito-items');
+        const vacio = document.getElementById('carrito-vacio');
+        const resumen = document.getElementById('resumen-container');
+
+        if (!carritoItems || carritoItems.length === 0) {
+            console.log(' Carrito vacío');
+            container.innerHTML = '';
+            vacio.style.display = 'block';
+            resumen.style.display = 'none';
+            return;
+        }
+
+        console.log(' Renderizando', carritoItems.length, 'items');
+        vacio.style.display = 'none';
+        resumen.style.display = 'block';
+
+        container.innerHTML = carritoItems.map(item => {
+            const producto = item.producto || {};
+            const precio = producto.precio || 0;
+            const cantidad = item.cantidad || 1;
+            const precioFormateado = precio.toLocaleString('es-MX', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+
+            return `
+                <div class="item-carrito">
+                    <div class="item-imagen">
+                        <i class="bi bi-car-front-fill"></i>
+                    </div>
+                    <div class="item-info">
+                        <div class="item-nombre">${producto.nombre || 'Sin nombre'}</div>
+                        <div class="item-sku"><i class="bi bi-upc-scan"></i> SKU: ${producto.sku || 'N/A'}</div>
+                        <div class="item-precio">$${precioFormateado}</div>
+                    </div>
+                    <div class="item-cantidad">
+                        <form method="POST" action="/carrito/actualizar/${item.id}" style="display: inline;">
+                            <input type="hidden" name="cantidad" value="${cantidad - 1}">
+                            <input type="hidden" name="_csrf" value="${getCsrfToken()}">
+                            <button type="submit" class="btn-cantidad" ${cantidad <= 1 ? 'disabled' : ''}>-</button>
+                        </form>
+                        <input type="number" class="input-cantidad" value="${cantidad}" readonly>
+                        <form method="POST" action="/carrito/actualizar/${item.id}" style="display: inline;">
+                            <input type="hidden" name="cantidad" value="${cantidad + 1}">
+                            <input type="hidden" name="_csrf" value="${getCsrfToken()}">
+                            <button type="submit" class="btn-cantidad">+</button>
+                        </form>
+                    </div>
+                    <a href="/carrito/eliminar/${item.id}" class="btn-eliminar"
+                       onclick="return confirm('¿Eliminar ${producto.nombre} del carrito?')">
+                        <i class="bi bi-trash"></i> Eliminar
+                    </a>
+                </div>
+            `;
+        }).join('');
+
+        actualizarResumen();
+    }
+
+    function actualizarResumen() {
+        document.getElementById('subtotal').textContent = '$' +
+            subtotalBackend.toLocaleString('es-MX', {minimumFractionDigits: 2});
+        document.getElementById('iva').textContent = '$' +
+            ivaBackend.toLocaleString('es-MX', {minimumFractionDigits: 2});
+        document.getElementById('total').textContent = '$' +
+            totalBackend.toLocaleString('es-MX', {minimumFractionDigits: 2});
+    }
+
+    function getCsrfToken() {
+        const metaTag = document.querySelector('meta[name="_csrf"]');
+        return metaTag ? metaTag.getAttribute('content') : '';
+    }
+
+    function actualizarContadorNavbar() {
+        fetch('/carrito/count')
+            .then(response => response.json())
+            .then(data => {
+                const badge = document.querySelector('.cart-badge');
+                if (badge) {
+                    badge.textContent = data.count || 0;
+                }
+            })
+            .catch(error => console.error('Error al actualizar contador:', error));
+    }
+    /*]]>*/
+</script>
+
+</body>
+</html>

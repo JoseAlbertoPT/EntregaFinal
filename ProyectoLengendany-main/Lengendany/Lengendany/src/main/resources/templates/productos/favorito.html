@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Favoritos - LEGENDANY</title>
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Rubik', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding-top: 80px;
+        }
+
+        .btn-nuevo { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; padding: 10px 20px; border-radius: 10px; font-weight: 600; transition: all 0.3s; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; font-size: 0.95rem; }
+        .btn-nuevo:hover { transform: translateY(-2px); box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4); color: white; }
+
+        .main-container { background: white; border-radius: 20px; padding: 40px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); margin: 20px auto; max-width: 1400px; }
+
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; padding-bottom: 20px; border-bottom: 3px solid #ff69b4; flex-wrap: wrap; gap: 15px; }
+        .header h1 { color: #ff69b4; margin: 0; font-weight: 700; }
+
+        .btn-volver { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; padding: 12px 30px; border-radius: 10px; font-weight: 600; transition: all 0.3s; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+        .btn-volver:hover { transform: translateY(-2px); box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4); color: white; }
+
+        .favoritos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 25px; margin-top: 30px; }
+
+        .favorito-card { background: white; border: 2px solid #ff69b4; border-radius: 15px; overflow: hidden; transition: all 0.3s; box-shadow: 0 5px 20px rgba(255, 105, 180, 0.2); }
+        .favorito-card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(255, 105, 180, 0.3); }
+
+        .card-header-fav { background: linear-gradient(135deg, #ff69b4 0%, #ff1493 100%); color: white; padding: 20px; position: relative; }
+        .heart-icon { font-size: 2rem; position: absolute; top: 10px; right: 15px; opacity: 0.3; }
+        .producto-nombre { font-size: 1.3rem; font-weight: 700; margin-bottom: 5px; }
+        .producto-sku { font-size: 0.9rem; opacity: 0.9; }
+
+        .card-body-fav { padding: 25px; }
+        .detalle-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #f0f0f0; }
+        .detalle-label { font-weight: 600; color: #6c757d; display: flex; align-items: center; gap: 8px; }
+        .detalle-value { color: #2d3748; font-weight: 500; }
+
+        .badge-inventario-fav { padding: 6px 12px; border-radius: 15px; font-weight: 600; font-size: 0.9rem; }
+        .badge-stock-alto { background: #28a745; color: white; }
+        .badge-stock-medio { background: #ffc107; color: #000; }
+        .badge-stock-bajo { background: #dc3545; color: white; }
+
+        .precio-favorito { font-size: 1.5rem; font-weight: 700; color: #667eea; }
+        .card-actions { display: flex; gap: 10px; margin-top: 20px; }
+        .btn-action-fav { flex: 1; padding: 12px; border: none; border-radius: 10px; font-weight: 600; cursor: pointer; transition: all 0.3s; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+        .btn-ver-fav { background: #0291fa; color: white; }
+        .btn-ver-fav:hover { background: #0277d4; transform: translateY(-2px); color: white; }
+        .btn-eliminar-fav { background: #dc3545; color: white; }
+        .btn-eliminar-fav:hover { background: #c82333; transform: translateY(-2px); }
+
+        .fecha-agregado { margin-top: 15px; padding-top: 15px; border-top: 1px solid #f0f0f0; text-align: center; color: #6c757d; font-size: 0.9rem; }
+        .empty-state { text-align: center; padding: 60px 20px; color: #6c757d; }
+        .empty-state i { font-size: 5rem; margin-bottom: 20px; color: #ff69b4; }
+
+        footer { background: linear-gradient(135deg, #2d3748 0%, #1a202c 100%); color: white; padding: 30px 0; text-align: center; margin-top: 50px; }
+
+        @media (max-width: 768px) { body { padding-top: 70px; } .header { flex-direction: column; } .header h1 { font-size: 1.5rem; } .favoritos-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<div th:replace="layout/navbar :: navbar"></div>
+
+<!-- Contenido Principal -->
+<div class="container">
+    <div class="main-container">
+        <div class="header">
+            <h1><i class="bi bi-heart-fill"></i> Mis Favoritos</h1>
+            <a href="/" class="btn btn-volver">
+                <i class="bi bi-arrow-left-circle"></i> Volver a la tienda
+            </a>
+        </div>
+
+        <!-- Mensaje cuando no hay favoritos -->
+        <div class="empty-state" th:if="${favoritos.isEmpty()}">
+            <i class="bi bi-heart"></i>
+            <h3>No tienes productos en favoritos</h3>
+            <p>Agrega productos a tu lista de favoritos para verlos aquí</p>
+            <a href="/" class="btn-nuevo mt-3">
+                <i class="bi bi-box-seam"></i> Volver a la tienda
+            </a>
+        </div>
+
+        <div class="favoritos-grid" th:unless="${favoritos.isEmpty()}">
+            <div class="favorito-card" th:each="favorito : ${favoritos}">
+                <div class="card-header-fav">
+                    <i class="bi bi-heart-fill heart-icon"></i>
+                    <div class="producto-nombre" th:text="${favorito.producto.nombre}">Nombre del Producto</div>
+                    <span class="producto-sku" th:text="'SKU: ' + ${favorito.producto.sku}">SKU: 001</span>
+                </div>
+
+                <div class="card-body-fav">
+                    <!-- REMOVIDA la sección de descripción que causaba el error -->
+
+                    <div class="detalle-row">
+                        <span class="detalle-label">
+                            <i class="bi bi-box"></i> Inventario:
+                        </span>
+                        <span class="badge-inventario-fav"
+                              th:text="${favorito.producto.inventario} + ' unidades'"
+                              th:classappend="${favorito.producto.inventario > 15} ? ' badge-stock-alto' :
+                                               (${favorito.producto.inventario > 8} ? ' badge-stock-medio' : ' badge-stock-bajo')">
+                            0 unidades
+                        </span>
+                    </div>
+
+                    <div class="detalle-row">
+                        <span class="detalle-label">
+                            <i class="bi bi-currency-dollar"></i> Precio:
+                        </span>
+                        <span class="precio-favorito" th:text="'$' + ${#numbers.formatDecimal(favorito.producto.precio, 1, 2)}">
+                            $0.00
+                        </span>
+                    </div>
+
+                    <div class="card-actions">
+                        <a th:href="@{/editar/{id}(id=${favorito.producto.id})}" class="btn-action-fav btn-ver-fav">
+                            <i class="bi bi-pencil"></i> Editar
+                        </a>
+                        <button class="btn-action-fav btn-eliminar-fav"
+                                th:attr="data-id=${favorito.id}, data-nombre=${favorito.producto.nombre}"
+                                onclick="confirmarEliminar(this)">
+                            <i class="bi bi-trash"></i> Quitar
+                        </button>
+                    </div>
+
+                    <div class="fecha-agregado" th:if="${favorito.fechaAgregado != null}">
+                        <i class="bi bi-calendar-check"></i>
+                        Agregado el <span th:text="${#temporals.format(favorito.fechaAgregado, 'dd/MM/yyyy HH:mm')}">fecha</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+    <div class="container">
+        <p>&copy; 2025 LEGENDANY. Todos los derechos reservados.</p>
+    </div>
+</footer>
+
+<!-- Scripts -->
+<script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script th:replace="layout/navbar :: navbar-script"></script>
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    const success = /*[[${success} ?: false]]*/ false;
+    const error = /*[[${error} ?: false]]*/ false;
+    const mensaje = /*[[${mensaje} ?: '']]*/ '';
+
+    window.addEventListener('DOMContentLoaded', function() {
+        if (success) mostrarAlerta('success', '¡Éxito!', mensaje);
+        else if (error) mostrarAlerta('error', 'Error', mensaje);
+    });
+
+    function mostrarAlerta(tipo, titulo, mensaje) {
+        const iconos = { 'success': 'bi-check-circle-fill', 'error': 'bi-x-circle-fill', 'warning': 'bi-exclamation-triangle-fill' };
+        const colores = { 'success': '#28a745', 'error': '#dc3545', 'warning': '#ffc107' };
+
+        const alert = document.createElement('div');
+        alert.style.cssText = `
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            border-left: 5px solid ${colores[tipo]};
+            z-index: 9999;
+            max-width: 400px;
+            animation: slideInRight 0.5s ease;
+        `;
+
+        alert.innerHTML = `
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <i class="bi ${iconos[tipo]}" style="font-size: 2rem; color: ${colores[tipo]};"></i>
+                <div style="flex: 1;">
+                    <div style="font-weight: 700; margin-bottom: 5px;">${titulo}</div>
+                    <div style="color: #6c757d;">${mensaje}</div>
+                </div>
+                <button onclick="this.parentElement.parentElement.remove()" style="background: none; border: none; cursor: pointer; font-size: 1.5rem; color: #6c757d;">
+                    <i class="bi bi-x"></i>
+                </button>
+            </div>
+        `;
+
+        document.body.appendChild(alert);
+        setTimeout(() => { if (alert.parentElement) alert.remove(); }, 5000);
+    }
+
+    function confirmarEliminar(button) {
+        const favoritoId = button.getAttribute('data-id');
+        const nombreProducto = button.getAttribute('data-nombre');
+
+        if (confirm(`¿Estás seguro de eliminar "${nombreProducto}" de tus favoritos?`)) {
+            mostrarAlerta('warning', 'Procesando...', 'Eliminando de favoritos');
+            window.location.href = '/favoritos/eliminar/' + favoritoId;
+        }
+    }
+
+    // Animación de entrada para las tarjetas
+    document.addEventListener('DOMContentLoaded', function() {
+        const cards = document.querySelectorAll('.favorito-card');
+        cards.forEach((card, index) => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+            setTimeout(() => {
+                card.style.transition = 'all 0.5s ease';
+                card.style.opacity = '1';
+                card.style.transform = 'translateY(0)';
+            }, index * 100);
+        });
+    });
+    /*]]>*/
+</script>
+
+<style>
+    @keyframes slideInRight {
+        from {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+</style>
+</body>
+</html>

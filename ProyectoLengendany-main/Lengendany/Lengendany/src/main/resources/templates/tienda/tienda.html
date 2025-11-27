@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="_csrf" th:content="${_csrf?.token}" content=""/>
+    <meta name="_csrf_header" th:content="${_csrf?.headerName}" content=""/>
+    <title>Tienda - LEGENDANY</title>
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Rubik', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding-top: 80px;
+        }
+
+        .btn-nuevo {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.95rem;
+        }
+
+        .btn-nuevo:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+            color: white;
+        }
+
+        .product-img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        h1 {
+            color: white;
+            font-weight: 700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .filter-section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .product-card {
+            transition: all 0.3s;
+            border-radius: 15px;
+            overflow: hidden;
+            border: none;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3) !important;
+        }
+
+        .card-img-container {
+            position: relative;
+            height: 200px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .card-img-container i {
+            font-size: 5rem;
+            color: white;
+            opacity: 0.3;
+            position: absolute;
+        }
+
+        .card-img-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: relative;
+            z-index: 2;
+        }
+
+        .stock-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            z-index: 3;
+        }
+
+        .badge-disponible { background: #28a745; color: white; }
+        .badge-limitado { background: #ffc107; color: #000; }
+        .badge-agotado { background: #dc3545; color: white; }
+
+        .card-body {
+            padding: 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-title {
+            color: #667eea;
+            font-weight: 700;
+            font-size: 1.3rem;
+            margin-bottom: 8px;
+        }
+
+        .card-subtitle {
+            color: #6c757d;
+            font-size: 0.85rem;
+            margin-bottom: 12px;
+        }
+
+        .card-text {
+            color: #2d3748;
+            margin-bottom: 15px;
+            flex: 1;
+        }
+
+        .product-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .info-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .info-label {
+            font-size: 0.8rem;
+            color: #6c757d;
+            margin-bottom: 3px;
+        }
+
+        .info-value {
+            font-weight: 700;
+            color: #2d3748;
+        }
+
+        .price-value {
+            font-size: 1.5rem;
+            color: #667eea;
+        }
+
+        .card-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .btn-card {
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            text-decoration: none;
+        }
+
+        .btn-ver {
+            background: #0291fa;
+            color: white;
+            grid-column: 1 / -1;
+        }
+
+        .btn-ver:hover {
+            background: #0277d4;
+            transform: translateY(-2px);
+            color: white;
+        }
+
+        .btn-carrito {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-carrito:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+
+        .btn-favorito {
+            background: #ff69b4;
+            color: white;
+        }
+
+        .btn-favorito:hover {
+            background: #ff1493;
+            transform: translateY(-2px);
+        }
+
+        .btn-comprar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            grid-column: 1 / -1;
+        }
+
+        .btn-comprar:hover {
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+            transform: translateY(-2px);
+        }
+
+        /*  MODAL DE DETALLE CON IMAGEN */
+        .modal-detalle .modal-dialog {
+            max-width: 700px;
+        }
+
+        .modal-detalle .modal-content {
+            border-radius: 20px;
+            border: none;
+        }
+
+        .modal-detalle .modal-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 20px 20px 0 0;
+        }
+
+        /*  Contenedor de imagen del modal mejorado */
+        .modal-img {
+            width: 100%;
+            height: 350px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            position: relative;
+            border: 3px solid #e2e8f0;
+        }
+
+        /* Ícono de respaldo en el modal */
+        .modal-img i {
+            font-size: 8rem;
+            color: white;
+            opacity: 0.3;
+            position: absolute;
+            z-index: 1;
+        }
+
+        /* Imagen real en el modal */
+        .modal-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 10px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .detalle-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .detalle-label {
+            font-weight: 600;
+            color: #6c757d;
+        }
+
+        .detalle-value {
+            font-weight: 700;
+            color: #2d3748;
+        }
+
+        footer {
+            background: linear-gradient(135deg, #2d3748 0%, #1a202c 100%);
+            color: white;
+            padding: 30px 0;
+            text-align: center;
+            margin-top: 50px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            font-weight: 600;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Toast de notificaciones */
+        .toast-container {
+            position: fixed;
+            top: 90px;
+            right: 20px;
+            z-index: 9999;
+        }
+
+        .custom-toast {
+            min-width: 300px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            padding: 15px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: slideInRight 0.3s ease;
+        }
+
+        .custom-toast.success { border-left: 5px solid #28a745; }
+        .custom-toast.error { border-left: 5px solid #dc3545; }
+        .custom-toast.info { border-left: 5px solid #0291fa; }
+
+        @keyframes slideInRight {
+            from { transform: translateX(400px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @media (max-width: 768px) {
+            body { padding-top: 70px; }
+            h1 { font-size: 1.5rem; }
+            .card-actions {
+                grid-template-columns: 1fr;
+            }
+            .modal-img {
+                height: 250px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<div th:replace="~{layout/navbar :: navbar}"></div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toast-container"></div>
+
+<div class="container mt-5">
+    <h1 class="mb-4 text-center">🛒 Tienda LEGENDANY</h1>
+
+    <!-- Mensajes -->
+    <div th:if="${error}" class="alert alert-danger" th:text="${mensaje}"></div>
+    <div th:if="${success}" class="alert alert-success" th:text="${mensaje}"></div>
+
+    <!-- Filtros -->
+    <div class="filter-section">
+        <form method="get" th:action="@{/tienda}" class="row g-3 align-items-end">
+            <div class="col-md-2">
+                <label class="form-label"><i class="bi bi-currency-dollar"></i> Precio min</label>
+                <input type="number" step="0.01" name="precioMin" class="form-control" placeholder="0.00" th:value="${precioMin}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label"><i class="bi bi-currency-dollar"></i> Precio max</label>
+                <input type="number" step="0.01" name="precioMax" class="form-control" placeholder="0.00" th:value="${precioMax}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label"><i class="bi bi-stack"></i> Stock</label>
+                <select name="stock" class="form-select">
+                    <option value="todos" th:selected="${stock == null or stock == 'todos'}">Todos</option>
+                    <option value="disponible" th:selected="${stock == 'disponible'}">Disponible</option>
+                    <option value="limitado" th:selected="${stock == 'limitado'}">Limitado</option>
+                    <option value="agotado" th:selected="${stock == 'agotado'}">Agotado</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label"><i class="bi bi-sort-down"></i> Ordenar</label>
+                <select name="ordenar" class="form-select">
+                    <option value="" th:selected="${ordenar == null}">Seleccionar</option>
+                    <option value="nombre-asc" th:selected="${ordenar == 'nombre-asc'}">Nombre A-Z</option>
+                    <option value="nombre-desc" th:selected="${ordenar == 'nombre-desc'}">Nombre Z-A</option>
+                    <option value="precio-asc" th:selected="${ordenar == 'precio-asc'}">Precio menor-mayor</option>
+                    <option value="precio-desc" th:selected="${ordenar == 'precio-desc'}">Precio mayor-menor</option>
+                    <option value="stock-desc" th:selected="${ordenar == 'stock-desc'}">Stock mayor-menor</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-funnel"></i> Filtrar
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Productos -->
+    <div class="row g-4">
+        <div th:each="producto : ${productos}" class="col-md-4">
+            <div class="card product-card shadow-sm">
+                <div class="card-img-container">
+                    <!-- Ícono de respaldo -->
+                    <i class="bi bi-car-front-fill"></i>
+
+                    <!-- Imagen del producto -->
+                    <img th:if="${producto.imagenes != null}"
+                         th:src="@{${producto.rutaImagenCompleta}}"
+                         th:alt="${producto.nombre}"
+                         onerror="this.style.display='none';">
+
+                    <span th:if="${producto.inventario > 10}" class="stock-badge badge-disponible">Disponible</span>
+                    <span th:if="${producto.inventario > 0 and producto.inventario <= 10}" class="stock-badge badge-limitado">Stock Limitado</span>
+                    <span th:if="${producto.inventario == 0}" class="stock-badge badge-agotado">Agotado</span>
+                </div>
+
+                <div class="card-body">
+                    <h5 class="card-title" th:text="${producto.nombre}">Nombre del producto</h5>
+                    <h6 class="card-subtitle" th:text="'SKU: ' + ${producto.sku}">SKU123</h6>
+                    <p class="card-text" th:text="${producto.producto}">Descripción del producto</p>
+
+                    <div class="product-info">
+                        <div class="info-item">
+                            <span class="info-label"><i class="bi bi-stack"></i> Stock</span>
+                            <span class="info-value" th:text="${producto.inventario}">10</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label"><i class="bi bi-currency-dollar"></i> Precio</span>
+                            <span class="info-value price-value">$<span th:text="${#numbers.formatDecimal(producto.precio, 1, 2)}">100.00</span></span>
+                        </div>
+                    </div>
+
+                    <div class="card-actions">
+                        <button class="btn-card btn-ver" th:attr="data-producto=${producto.id}" onclick="verDetalle(this)">
+                            <i class="bi bi-eye"></i> Ver Detalle
+                        </button>
+
+                        <button class="btn-card btn-carrito" th:attr="data-producto=${producto.id}" onclick="agregarAlCarrito(this)" th:disabled="${producto.inventario == 0}">
+                            <i class="bi bi-cart-plus"></i> Carrito
+                        </button>
+
+                        <button class="btn-card btn-favorito" th:attr="data-producto=${producto.id}" onclick="agregarAFavoritos(this)">
+                            <i class="bi bi-heart"></i> Favorito
+                        </button>
+
+                        <button class="btn-card btn-comprar" th:attr="data-producto=${producto.id}" onclick="comprarAhora(this)" th:disabled="${producto.inventario == 0}">
+                            <i class="bi bi-lightning"></i> Comprar Ya
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div th:if="${productos == null or #lists.isEmpty(productos)}" class="col-12 text-center">
+            <div class="alert alert-info" style="background: white; border: 2px solid #667eea; color: #667eea;">
+                <i class="bi bi-info-circle" style="font-size: 2rem;"></i>
+                <h4 class="mt-3">No hay productos disponibles</h4>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!--  MODAL DETALLE DEL PRODUCTO CON IMAGEN -->
+<div class="modal fade modal-detalle" id="modalDetalle" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-info-circle"></i> Detalle del Producto</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <!-- Contenedor de imagen con respaldo -->
+                <div class="modal-img" id="modal-img-container">
+                    <!-- Ícono de respaldo -->
+                    <i class="bi bi-car-front-fill"></i>
+                    <!-- Imagen dinámica (se carga por JavaScript) -->
+                    <img id="modal-imagen" style="display: none;" alt="Producto">
+                </div>
+
+                <h3 id="modal-nombre" class="mb-3" style="color: #667eea;"></h3>
+
+                <div class="detalle-row">
+                    <span class="detalle-label"><i class="bi bi-upc-scan"></i> SKU:</span>
+                    <span class="detalle-value" id="modal-sku"></span>
+                </div>
+
+                <div class="detalle-row">
+                    <span class="detalle-label"><i class="bi bi-car-front"></i> Descripción:</span>
+                    <span class="detalle-value" id="modal-descripcion"></span>
+                </div>
+
+                <div class="detalle-row">
+                    <span class="detalle-label"><i class="bi bi-stack"></i> Inventario:</span>
+                    <span class="detalle-value" id="modal-inventario"></span>
+                </div>
+
+                <div class="detalle-row" style="border-bottom: none;">
+                    <span class="detalle-label"><i class="bi bi-currency-dollar"></i> Precio:</span>
+                    <span class="detalle-value" style="font-size: 1.8rem; color: #667eea;" id="modal-precio"></span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                <button type="button" class="btn btn-primary" id="btn-modal-carrito">
+                    <i class="bi bi-cart-plus"></i> Agregar al Carrito
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- FOOTER -->
+<div th:replace="~{layout/footer :: footer}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script th:replace="~{layout/navbar :: navbar-script}"></script>
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    const productos = /*[[${productos}]]*/ [];
+    let productoActual = null;
+
+    // Obtener CSRF token
+    function getCsrfToken() {
+        const metaTag = document.querySelector('meta[name="_csrf"]');
+        return metaTag ? metaTag.getAttribute('content') : '';
+    }
+
+    function getCsrfHeader() {
+        const metaTag = document.querySelector('meta[name="_csrf_header"]');
+        return metaTag ? metaTag.getAttribute('content') : 'X-CSRF-TOKEN';
+    }
+
+    // Mostrar Toast
+    function mostrarToast(tipo, mensaje) {
+        const iconos = {
+            'success': 'bi-check-circle-fill',
+            'error': 'bi-x-circle-fill',
+            'info': 'bi-info-circle-fill'
+        };
+
+        const toast = document.createElement('div');
+        toast.className = `custom-toast ${tipo}`;
+        toast.innerHTML = `
+            <i class="bi ${iconos[tipo]}" style="font-size: 1.5rem;"></i>
+            <span style="flex: 1;">${mensaje}</span>
+        `;
+
+        document.getElementById('toast-container').appendChild(toast);
+
+        setTimeout(() => {
+            toast.style.animation = 'slideInRight 0.3s ease reverse';
+            setTimeout(() => toast.remove(), 300);
+        }, 3000);
+    }
+
+    //  FUNCIÓN MEJORADA - Ver detalle del producto CON IMAGEN
+    function verDetalle(button) {
+        const productoId = button.getAttribute('data-producto');
+        const producto = productos.find(p => p.id == productoId);
+
+        if (producto) {
+            productoActual = producto;
+
+            // Actualizar textos
+            document.getElementById('modal-nombre').textContent = producto.nombre;
+            document.getElementById('modal-sku').textContent = producto.sku;
+            document.getElementById('modal-descripcion').textContent = producto.producto || 'Sin descripción';
+            document.getElementById('modal-inventario').textContent = producto.inventario + ' unidades';
+            document.getElementById('modal-precio').textContent = '$' + producto.precio.toFixed(2);
+
+            //  CARGAR IMAGEN EN EL MODAL
+            const modalImagen = document.getElementById('modal-imagen');
+
+            if (producto.imagenes) {
+                // Construir la ruta de la imagen
+                let rutaImagen = producto.imagenes;
+
+                // Si no tiene la ruta completa, construirla
+                if (!rutaImagen.startsWith('/static') && !rutaImagen.startsWith('http')) {
+                    if (!rutaImagen.includes('.')) {
+                        rutaImagen += '.jpg';
+                    }
+                    rutaImagen = '/static/img/' + rutaImagen;
+                }
+
+                // Asignar la imagen
+                modalImagen.src = rutaImagen;
+                modalImagen.style.display = 'block';
+
+                // Si falla la carga, ocultar la imagen
+                modalImagen.onerror = function() {
+                    this.style.display = 'none';
+                    console.warn('No se pudo cargar la imagen:', rutaImagen);
+                };
+            } else {
+                // Si no hay imagen, ocultarla
+                modalImagen.style.display = 'none';
+            }
+
+            const modal = new bootstrap.Modal(document.getElementById('modalDetalle'));
+            modal.show();
+        }
+    }
+
+    // Agregar al carrito desde modal
+    document.getElementById('btn-modal-carrito').addEventListener('click', function() {
+        if (productoActual) {
+            agregarProductoAlCarritoServidor(productoActual.id);
+            bootstrap.Modal.getInstance(document.getElementById('modalDetalle')).hide();
+        }
+    });
+
+    // Agregar al carrito desde botón de tarjeta
+    function agregarAlCarrito(button) {
+        const productoId = button.getAttribute('data-producto');
+        agregarProductoAlCarritoServidor(productoId);
+    }
+
+    // Agregar al backend
+    function agregarProductoAlCarritoServidor(productoId) {
+        console.log('🛒 Agregando producto ID:', productoId);
+
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = '/carrito/agregar';
+
+        const inputProducto = document.createElement('input');
+        inputProducto.type = 'hidden';
+        inputProducto.name = 'productoId';
+        inputProducto.value = productoId;
+        form.appendChild(inputProducto);
+
+        const inputCantidad = document.createElement('input');
+        inputCantidad.type = 'hidden';
+        inputCantidad.name = 'cantidad';
+        inputCantidad.value = '1';
+        form.appendChild(inputCantidad);
+
+        const csrfToken = getCsrfToken();
+        if (csrfToken) {
+            const inputCsrf = document.createElement('input');
+            inputCsrf.type = 'hidden';
+            inputCsrf.name = '_csrf';
+            inputCsrf.value = csrfToken;
+            form.appendChild(inputCsrf);
+        }
+
+        document.body.appendChild(form);
+        mostrarToast('success', '¡Producto agregado al carrito!');
+
+        setTimeout(() => {
+            form.submit();
+        }, 800);
+    }
+
+    // Agregar a favoritos
+    function agregarAFavoritos(button) {
+        const productoId = button.getAttribute('data-producto');
+
+        const headers = {
+            'Content-Type': 'application/json'
+        };
+
+        const csrfToken = getCsrfToken();
+        const csrfHeader = getCsrfHeader();
+        if (csrfToken && csrfHeader) {
+            headers[csrfHeader] = csrfToken;
+        }
+
+        fetch(`/favoritos/agregar/${productoId}`, {
+            method: 'POST',
+            headers: headers
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                mostrarToast('success', data.mensaje);
+
+                const icon = button.querySelector('i');
+                if (icon) {
+                    icon.classList.remove('bi-heart');
+                    icon.classList.add('bi-heart-fill');
+                }
+            } else {
+                mostrarToast(data.yaExiste ? 'info' : 'error', data.mensaje);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            mostrarToast('error', 'Error de conexión al agregar a favoritos');
+        });
+    }
+
+    // Comprar ahora
+    function comprarAhora(button) {
+        const productoId = button.getAttribute('data-producto');
+        agregarProductoAlCarritoServidor(productoId);
+    }
+
+    // Actualizar contador del navbar
+    function actualizarContadorNavbar() {
+        fetch('/carrito/count')
+            .then(response => response.json())
+            .then(data => {
+                const badge = document.querySelector('.cart-badge');
+                if (badge) {
+                    badge.textContent = data.count || 0;
+                }
+            })
+            .catch(error => console.error('Error al actualizar contador:', error));
+    }
+
+    // Cargar contador al inicio
+    document.addEventListener('DOMContentLoaded', function() {
+        actualizarContadorNavbar();
+    });
+    /*]]>*/
+</script>
+
+</body>
+</html>

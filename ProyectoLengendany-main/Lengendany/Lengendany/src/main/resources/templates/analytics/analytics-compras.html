@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics - LEGENDANY</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .nav-bar {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 15px 30px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .btn-back {
+            color: white;
+            text-decoration: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            transition: all 0.3s;
+            background: rgba(255, 255, 255, 0.15);
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-back:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateX(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+
+        .btn-back .arrow {
+            font-size: 1.3em;
+            transition: transform 0.3s;
+            font-weight: bold;
+        }
+
+        .btn-back:hover .arrow {
+            transform: translateX(-5px);
+        }
+
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            text-align: center;
+            transition: transform 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card .icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        .card h3 {
+            color: #667eea;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .card .value {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .card .loading {
+            color: #999;
+            font-style: italic;
+            font-size: 1.2em;
+        }
+
+        .charts-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .chart-container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .chart-container.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .chart-container h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .chart-placeholder {
+            text-align: center;
+            padding: 100px 20px;
+            color: #999;
+            font-style: italic;
+        }
+
+        .export-section {
+            text-align: center;
+            margin-top: 40px;
+            margin-bottom: 30px;
+        }
+
+        .btn-export {
+            display: inline-block;
+            background: white;
+            color: #667eea;
+            padding: 15px 40px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1.1em;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            transition: all 0.3s;
+        }
+
+        .btn-export:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+            background: #f8f9fa;
+        }
+
+        .btn-float {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8em;
+            text-decoration: none;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.3);
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+
+        .btn-float:hover {
+            transform: translateY(-5px) scale(1.1);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+        }
+
+        .error-message {
+            background: #ff4757;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .info-badge {
+            display: inline-block;
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            margin-top: 10px;
+            font-weight: 500;
+        }
+
+        @media (max-width: 768px) {
+            .charts-section {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .nav-bar {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .btn-float {
+                bottom: 20px;
+                right: 20px;
+                width: 50px;
+                height: 50px;
+                font-size: 1.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- BOTÓN VOLVER A LA TIENDA -->
+    <div class="nav-bar">
+        <a href="/tienda" class="btn-back">
+            <span class="arrow">←</span> Volver a la Tienda
+        </a>
+        <div style="color: white; font-weight: 500;">
+             Dashboard Analytics
+        </div>
+    </div>
+
+    <!-- ENCABEZADO -->
+    <div class="header">
+        <h1> Análisis de Compras</h1>
+        <p>Resumen general del comportamiento de compras y proyecciones</p>
+    </div>
+
+    <!-- TARJETAS DE ESTADÍSTICAS -->
+    <div class="stats-cards">
+        <div class="card">
+            <div class="icon"></div>
+            <h3>Total Invertido</h3>
+            <div class="value total-invertido loading">Cargando...</div>
+        </div>
+
+        <div class="card">
+            <div class="icon"></div>
+            <h3>Total de Compras</h3>
+            <div class="value total-compras loading">Cargando...</div>
+        </div>
+
+        <div class="card">
+            <div class="icon"></div>
+            <h3>Promedio por Pedido</h3>
+            <div class="value promedio-pedido loading">Cargando...</div>
+        </div>
+    </div>
+
+    <!-- SECCIÓN DE GRÁFICOS -->
+    <div class="charts-section">
+        <!-- Gráfico 1: Compras por Mes (Monto $) -->
+        <div class="chart-container">
+            <h2> Compras por Mes</h2>
+            <div id="grafico-mes" style="width: 100%; height: 400px;">
+                <div class="chart-placeholder">Cargando gráfico...</div>
+            </div>
+        </div>
+
+        <!-- Gráfico 2: Top 10 Productos Más Comprados -->
+        <div class="chart-container">
+            <h2> Top 10 Productos Más Comprados</h2>
+            <div id="grafico-productos" style="width: 100%; height: 400px;">
+                <div class="chart-placeholder">Cargando gráfico...</div>
+            </div>
+        </div>
+
+        <!-- Gráfico 3: Productos por Categoría -->
+        <div class="chart-container">
+            <h2>🏷 Productos por Categoría</h2>
+            <div id="grafico-categorias" style="width: 100%; height: 400px;">
+                <div class="chart-placeholder">Cargando gráfico...</div>
+            </div>
+        </div>
+
+        <!-- Gráfico 4: Ventas por Usuario -->
+        <div class="chart-container">
+            <h2> Top 10 Usuarios por Compras</h2>
+            <div id="grafico-usuarios" style="width: 100%; height: 400px;">
+                <div class="chart-placeholder">Cargando gráfico...</div>
+            </div>
+        </div>
+
+        <!-- Gráfico 5: Proyección de Ventas -->
+        <div class="chart-container full-width">
+            <h2> Proyección de Ventas</h2>
+            <div id="grafico-proyeccion" style="width: 100%; height: 450px;">
+                <div class="chart-placeholder">Cargando gráfico...</div>
+            </div>
+            <div id="info-proyeccion" style="text-align: center; margin-top: 15px;"></div>
+        </div>
+    </div>
+
+    <!-- BOTÓN EXPORTAR -->
+    <div class="export-section">
+        <a th:href="@{/analytics/exportar/excel}" class="btn-export">
+             Exportar Reporte a Excel
+        </a>
+    </div>
+</div>
+
+<!-- BOTÓN FLOTANTE PARA REGRESAR -->
+<a href="/tienda" class="btn-float" title="Volver a la Tienda">
+
+</a>
+
+<!-- GOOGLE CHARTS LIBRARY -->
+<script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+
+<!-- SCRIPT PRINCIPAL -->
+<script>
+    // Cargar Google Charts
+    google.charts.load('current', {
+        'packages': ['corechart', 'bar', 'line'],
+        'language': 'es'
+    });
+    google.charts.setOnLoadCallback(inicializarDashboard);
+
+    function inicializarDashboard() {
+        cargarResumen();
+        cargarGraficoMes();
+        cargarGraficoProductos();
+        cargarGraficoCategorias();
+        cargarGraficoUsuarios();
+        cargarGraficoProyeccion();
+    }
+
+    // ========================================
+    // CARGAR RESUMEN (Tarjetas superiores)
+    // ========================================
+    function cargarResumen() {
+        fetch('/analytics/api/resumen')
+            .then(response => {
+                if (!response.ok) throw new Error('Error en la respuesta');
+                return response.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    document.querySelector('.total-invertido').textContent =
+                        '$' + data.totalGastado.toLocaleString('es-MX', {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2
+                        });
+                    document.querySelector('.total-invertido').classList.remove('loading');
+
+                    document.querySelector('.total-compras').textContent =
+                        data.totalPedidos.toLocaleString('es-MX');
+                    document.querySelector('.total-compras').classList.remove('loading');
+
+                    document.querySelector('.promedio-pedido').textContent =
+                        '$' + data.promedioPorPedido.toLocaleString('es-MX', {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2
+                        });
+                    document.querySelector('.promedio-pedido').classList.remove('loading');
+                } else {
+                    mostrarErrorEnTarjetas();
+                }
+            })
+            .catch(error => {
+                console.error('Error cargando resumen:', error);
+                mostrarErrorEnTarjetas();
+            });
+    }
+
+    function mostrarErrorEnTarjetas() {
+        document.querySelector('.total-invertido').textContent = 'Error';
+        document.querySelector('.total-invertido').classList.remove('loading');
+        document.querySelector('.total-compras').textContent = 'Error';
+        document.querySelector('.total-compras').classList.remove('loading');
+        document.querySelector('.promedio-pedido').textContent = 'Error';
+        document.querySelector('.promedio-pedido').classList.remove('loading');
+    }
+
+    // ========================================
+    // GRÁFICO 1: COMPRAS POR MES (MONTO)
+    // ========================================
+    function cargarGraficoMes() {
+        fetch('/analytics/api/compras-por-mes')
+            .then(response => {
+                if (!response.ok) throw new Error('Error en la respuesta');
+                return response.json();
+            })
+            .then(result => {
+                if (result.success && result.data && result.data.length > 1) {
+                    var data = google.visualization.arrayToDataTable(result.data);
+
+                    var options = {
+                        title: 'Evolución de Compras Mensual',
+                        chartArea: { width: '75%', height: '70%' },
+                        hAxis: {
+                            title: 'Mes',
+                            titleTextStyle: { color: '#333' }
+                        },
+                        vAxis: {
+                            title: 'Total ($)',
+                            titleTextStyle: { color: '#333' },
+                            format: '$#,###'
+                        },
+                        colors: ['#667eea', '#f093fb'],
+                        legend: { position: 'top' },
+                        bar: { groupWidth: '75%' },
+                        animation: {
+                            startup: true,
+                            duration: 1000,
+                            easing: 'out'
+                        }
+                    };
+
+                    var chart = new google.visualization.ColumnChart(
+                        document.getElementById('grafico-mes')
+                    );
+                    chart.draw(data, options);
+                } else {
+                    document.getElementById('grafico-mes').innerHTML =
+                        '<div class="chart-placeholder">️ No hay datos de compras por mes disponibles</div>';
+                }
+            })
+            .catch(error => {
+                console.error('Error cargando gráfico de meses:', error);
+                document.getElementById('grafico-mes').innerHTML =
+                    '<div class="chart-placeholder" style="color: #ff4757;"> Error al cargar el gráfico</div>';
+            });
+    }
+
+    // ========================================
+    // GRÁFICO 2: PRODUCTOS MÁS COMPRADOS
+    // ========================================
+    function cargarGraficoProductos() {
+        fetch('/analytics/api/productos-mas-comprados')
+            .then(response => {
+                if (!response.ok) throw new Error('Error en la respuesta');
+                return response.json();
+            })
+            .then(result => {
+                if (result.success && result.data && result.data.length > 1) {
+                    var data = google.visualization.arrayToDataTable(result.data);
+
+                    var options = {
+                        title: 'Distribución de Productos Vendidos',
+                        pieHole: 0.4,
+                        colors: [
+                            '#667eea', '#764ba2', '#f093fb', '#4facfe',
+                            '#00f2fe', '#43e97b', '#38f9d7', '#fa709a',
+                            '#fee140', '#30cfd0'
+                        ],
+                        legend: {
+                            position: 'right',
+                            textStyle: { fontSize: 12 }
+                        },
+                        chartArea: { width: '90%', height: '80%' },
+                        pieSliceText: 'percentage',
+                        animation: {
+                            startup: true,
+                            duration: 1000,
+                            easing: 'out'
+                        }
+                    };
+
+                    var chart = new google.visualization.PieChart(
+                        document.getElementById('grafico-productos')
+                    );
+                    chart.draw(data, options);
+                } else {
+                    document.getElementById('grafico-productos').innerHTML =
+                        '<div class="chart-placeholder"> No hay datos de productos disponibles</div>';
+                }
+            })
+            .catch(error => {
+                console.error('Error cargando gráfico de productos:', error);
+                document.getElementById('grafico-productos').innerHTML =
+                    '<div class="chart-placeholder" style="color: #ff4757;"> Error al cargar el gráfico</div>';
+            });
+    }
+
+    // ========================================
+    // GRÁFICO 3: PRODUCTOS POR CATEGORÍA
+    // ========================================
+    function cargarGraficoCategorias() {
+        fetch('/analytics/api/productos-por-categoria')
+            .then(response => {
+                if (!response.ok) throw new Error('Error en la respuesta');
+                return response.json();
+            })
+            .then(result => {
+                if (result.success && result.data && result.data.length > 1) {
+                    var data = google.visualization.arrayToDataTable(result.data);
+
+                    var options = {
+                        title: 'Distribución por Categorías',
+                        is3D: true,
+                        colors: ['#667eea', '#764ba2', '#f093fb', '#43e97b', '#fa709a', '#fee140'],
+                        legend: {
+                            position: 'right',
+                            textStyle: { fontSize: 13 }
+                        },
+                        chartArea: { width: '85%', height: '80%' },
+                        animation: {
+                            startup: true,
+                            duration: 1000,
+                            easing: 'out'
+                        }
+                    };
+
+                    var chart = new google.visualization.PieChart(
+                        document.getElementById('grafico-categorias')
+                    );
+                    chart.draw(data, options);
+                } else {
+                    document.getElementById('grafico-categorias').innerHTML =
+                        '<div class="chart-placeholder"> No hay datos de categorías disponibles</div>';
+                }
+            })
+            .catch(error => {
+                console.error('Error cargando gráfico de categorías:', error);
+                document.getElementById('grafico-categorias').innerHTML =
+                    '<div class="chart-placeholder" style="color: #ff4757;"> Error al cargar el gráfico</div>';
+            });
+    }
+
+    // ========================================
+    // GRÁFICO 4: VENTAS POR USUARIO
+    // ========================================
+    function cargarGraficoUsuarios() {
+        fetch('/analytics/api/ventas-por-usuario')
+            .then(response => {
+                if (!response.ok) throw new Error('Error en la respuesta');
+                return response.json();
+            })
+            .then(result => {
+                if (result.success && result.data && result.data.length > 1) {
+                    var data = google.visualization.arrayToDataTable(result.data);
+
+                    var options = {
+                        title: 'Mejores Clientes',
+                        chartArea: { width: '65%', height: '70%' },
+                        hAxis: {
+                            title: 'Total Gastado ($)',
+                            titleTextStyle: { color: '#333' },
+                            format: '$#,###'
+                        },
+                        vAxis: {
+                            title: 'Usuario',
+                            titleTextStyle: { color: '#333' }
+                        },
+                        colors: ['#764ba2'],
+                        legend: { position: 'none' },
+                        animation: {
+                            startup: true,
+                            duration: 1000,
+                            easing: 'out'
+                        }
+                    };
+
+                    var chart = new google.visualization.BarChart(
+                        document.getElementById('grafico-usuarios')
+                    );
+                    chart.draw(data, options);
+                } else {
+                    document.getElementById('grafico-usuarios').innerHTML =
+                        '<div class="chart-placeholder"> No hay datos de usuarios disponibles</div>';
+                }
+            })
+            .catch(error => {
+                console.error('Error cargando gráfico de usuarios:', error);
+                document.getElementById('grafico-usuarios').innerHTML =
+                    '<div class="chart-placeholder" style="color: #ff4757;"> Error al cargar el gráfico</div>';
+            });
+    }
+
+    // ========================================
+    // GRÁFICO 5: PROYECCIÓN DE VENTAS
+    // ========================================
+    function cargarGraficoProyeccion() {
+        fetch('/analytics/api/proyeccion-ventas?mesesHistorico=6&mesesProyeccion=3')
+            .then(response => {
+                if (!response.ok) throw new Error('Error en la respuesta');
+                return response.json();
+            })
+            .then(result => {
+                if (result.success && result.data && result.data.length > 1) {
+                    var data = google.visualization.arrayToDataTable(result.data);
+
+                    var options = {
+                        title: 'Histórico y Proyección de Ventas',
+                        chartArea: { width: '80%', height: '70%' },
+                        hAxis: {
+                            title: 'Mes',
+                            titleTextStyle: { color: '#333' }
+                        },
+                        vAxis: {
+                            title: 'Total ($)',
+                            titleTextStyle: { color: '#333' },
+                            format: '$#,###'
+                        },
+                        colors: ['#667eea', '#fa709a'],
+                        series: {
+                            0: { lineWidth: 3 },
+                            1: { lineWidth: 3, lineDashStyle: [4, 4] }
+                        },
+                        legend: { position: 'top' },
+                        animation: {
+                            startup: true,
+                            duration: 1200,
+                            easing: 'out'
+                        }
+                    };
+
+                    var chart = new google.visualization.LineChart(
+                        document.getElementById('grafico-proyeccion')
+                    );
+                    chart.draw(data, options);
+
+                    // Mostrar información adicional
+                    const promedio = parseFloat(result.promedioMensual).toLocaleString('es-MX', {
+                        style: 'currency',
+                        currency: 'MXN'
+                    });
+                    const tendencia = parseFloat(result.tendencia).toFixed(2);
+                    const tendenciaTexto = tendencia > 0 ? ' Crecimiento' : (tendencia < 0 ? ' Decrecimiento' : 'Estable');
+
+                    document.getElementById('info-proyeccion').innerHTML = `
+                        <span class="info-badge">Promedio Mensual: ${promedio}</span>
+                        <span class="info-badge">Tendencia: ${tendenciaTexto} ${Math.abs(tendencia)}%</span>
+                    `;
+                } else {
+                    document.getElementById('grafico-proyeccion').innerHTML =
+                        '<div class="chart-placeholder">️ ' + (result.message || 'No hay datos suficientes para proyección') + '</div>';
+                }
+            })
+            .catch(error => {
+                console.error('Error cargando proyección:', error);
+                document.getElementById('grafico-proyeccion').innerHTML =
+                    '<div class="chart-placeholder" style="color: #ff4757;"> Error al cargar la proyección</div>';
+            });
+    }
+
+    // Recargar gráficos cuando se redimensiona la ventana
+    window.addEventListener('resize', function() {
+        if (google.visualization) {
+            cargarGraficoMes();
+            cargarGraficoProductos();
+            cargarGraficoCategorias();
+            cargarGraficoUsuarios();
+            cargarGraficoProyeccion();
+        }
+    });
+</script>
+</body>
+</html>

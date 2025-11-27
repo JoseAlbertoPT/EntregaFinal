@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="_csrf" th:content="${_csrf?.token}" content=""/>
+    <meta name="_csrf_header" th:content="${_csrf?.headerName}" content=""/>
+    <title>Checkout - LEGENDANY</title>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Rubik', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 30px 0;
+        }
+
+        .checkout-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .checkout-header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .checkout-header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            margin-bottom: 10px;
+        }
+
+        .checkout-steps {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .step {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: white;
+            opacity: 0.5;
+        }
+
+        .step.active {
+            opacity: 1;
+        }
+
+        .step-number {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: white;
+            color: #667eea;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        .checkout-content {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 30px;
+        }
+
+        .form-section {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        .section-title {
+            color: #667eea;
+            font-weight: 700;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .form-control, .form-select {
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 12px;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .payment-methods {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .payment-method {
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .payment-method:hover {
+            border-color: #667eea;
+            background: #f7fafc;
+        }
+
+        .payment-method.active {
+            border-color: #667eea;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+        }
+
+        .payment-method input[type="radio"] {
+            margin-right: 8px;
+        }
+
+        .payment-method i {
+            font-size: 2rem;
+            color: #667eea;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .payment-details {
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+
+        .payment-details.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .order-summary {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            position: sticky;
+            top: 20px;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .summary-item:last-child {
+            border-bottom: none;
+        }
+
+        .summary-label {
+            color: #6c757d;
+            font-weight: 500;
+        }
+
+        .summary-value {
+            font-weight: 700;
+            color: #2d3748;
+        }
+
+        .summary-total {
+            font-size: 1.5rem;
+            color: #667eea;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px solid #667eea;
+        }
+
+        .cart-item {
+            display: flex;
+            gap: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        .cart-item-info {
+            flex: 1;
+        }
+
+        .cart-item-name {
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 5px;
+        }
+
+        .cart-item-quantity {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+
+        .cart-item-price {
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .btn-submit {
+            width: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 20px;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .security-badge {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 15px;
+            background: #f0fdf4;
+            border-radius: 10px;
+            margin-top: 20px;
+            color: #166534;
+            font-weight: 600;
+        }
+
+        .card-preview {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            padding: 25px;
+            color: white;
+            margin-top: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .card-number-display {
+            font-size: 1.3rem;
+            letter-spacing: 3px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+        }
+
+        .card-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .checkout-content {
+                grid-template-columns: 1fr;
+            }
+
+            .payment-methods {
+                grid-template-columns: 1fr;
+            }
+
+            .order-summary {
+                position: static;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="checkout-container">
+    <!-- Header -->
+    <div class="checkout-header">
+        <h1>Finalizar Compra</h1>
+        <p>Completa tu información para recibir tu auto</p>
+    </div>
+
+    <!-- Steps -->
+    <div class="checkout-steps">
+        <div class="step active">
+            <div class="step-number">1</div>
+            <span>Dirección</span>
+        </div>
+        <div class="step active">
+            <div class="step-number">2</div>
+            <span>Pago</span>
+        </div>
+        <div class="step">
+            <div class="step-number">3</div>
+            <span>Confirmación</span>
+        </div>
+    </div>
+
+    <!-- Contenido -->
+    <div class="checkout-content">
+        <!-- Formularios -->
+        <div>
+            <!--  ACCIÓN CORREGIDA DEL FORMULARIO -->
+            <form id="checkoutForm" method="POST" th:action="@{/checkout/pedido/crear}">
+                <!-- Sección Dirección de Envío -->
+                <div class="form-section">
+                    <h3 class="section-title">
+                        <i class="bi bi-geo-alt-fill"></i>
+                        Dirección de Envío
+                    </h3>
+
+                    <div class="row">
+                        <div class="col-md-6 form-group">
+                            <label class="form-label">
+                                <i class="bi bi-person"></i> Nombre Completo *
+                            </label>
+                            <input type="text" name="direccionNombre" class="form-control" required
+                                   placeholder="Juan Pérez García">
+                        </div>
+
+                        <div class="col-md-6 form-group">
+                            <label class="form-label">
+                                <i class="bi bi-telephone"></i> Teléfono *
+                            </label>
+                            <input type="tel" name="direccionTelefono" class="form-control" required
+                                   placeholder="777-123-4567">
+                        </div>
+
+                        <div class="col-md-8 form-group">
+                            <label class="form-label">
+                                <i class="bi bi-signpost"></i> Calle *
+                            </label>
+                            <input type="text" name="direccionCalle" class="form-control" required
+                                   placeholder="Av. Morelos Sur">
+                        </div>
+
+                        <div class="col-md-2 form-group">
+                            <label class="form-label">Núm. Ext *</label>
+                            <input type="text" name="direccionNumExt" class="form-control" required
+                                   placeholder="123">
+                        </div>
+
+                        <div class="col-md-2 form-group">
+                            <label class="form-label">Núm. Int</label>
+                            <input type="text" name="direccionNumInt" class="form-control"
+                                   placeholder="A">
+                        </div>
+
+                        <div class="col-md-6 form-group">
+                            <label class="form-label">
+                                <i class="bi bi-building"></i> Colonia *
+                            </label>
+                            <input type="text" name="direccionColonia" class="form-control" required
+                                   placeholder="Las Palmas">
+                        </div>
+
+                        <div class="col-md-6 form-group">
+                            <label class="form-label">
+                                <i class="bi bi-geo"></i> Ciudad *
+                            </label>
+                            <input type="text" name="direccionCiudad" class="form-control" required
+                                   placeholder="Cuernavaca">
+                        </div>
+
+                        <div class="col-md-6 form-group">
+                            <label class="form-label">
+                                <i class="bi bi-map"></i> Estado *
+                            </label>
+                            <input type="text" name="direccionEstado" class="form-control" required
+                                   placeholder="Morelos">
+                        </div>
+
+                        <div class="col-md-6 form-group">
+                            <label class="form-label">
+                                <i class="bi bi-mailbox"></i> Código Postal *
+                            </label>
+                            <input type="text" name="direccionCP" class="form-control" required
+                                   placeholder="62000" maxlength="5">
+                        </div>
+
+                        <div class="col-12 form-group">
+                            <label class="form-label">
+                                <i class="bi bi-chat-left-text"></i> Referencias (Opcional)
+                            </label>
+                            <textarea name="direccionReferencias" class="form-control" rows="2"
+                                      placeholder="Casa color azul, esquina con Juárez"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sección Método de Pago -->
+                <div class="form-section mt-4">
+                    <h3 class="section-title">
+                        <i class="bi bi-credit-card"></i>
+                        Método de Pago
+                    </h3>
+
+                    <div class="payment-methods">
+                        <div class="payment-method active" onclick="selectPayment('tarjeta')">
+                            <input type="radio" name="metodoPago" value="TARJETA_CREDITO" checked>
+                            <i class="bi bi-credit-card-fill"></i>
+                            <div><strong>Tarjeta de Crédito/Débito</strong></div>
+                        </div>
+
+                        <div class="payment-method" onclick="selectPayment('transferencia')">
+                            <input type="radio" name="metodoPago" value="TRANSFERENCIA">
+                            <i class="bi bi-bank"></i>
+                            <div><strong>Transferencia Bancaria</strong></div>
+                        </div>
+
+                        <div class="payment-method" onclick="selectPayment('paypal')">
+                            <input type="radio" name="metodoPago" value="PAYPAL">
+                            <i class="bi bi-paypal"></i>
+                            <div><strong>PayPal</strong></div>
+                        </div>
+
+                        <div class="payment-method" onclick="selectPayment('oxxo')">
+                            <input type="radio" name="metodoPago" value="OXXO">
+                            <i class="bi bi-shop"></i>
+                            <div><strong>OXXO Pay</strong></div>
+                        </div>
+                    </div>
+
+                    <!-- Detalles Tarjeta -->
+                    <div id="detalle-tarjeta" class="payment-details active">
+                        <div class="row">
+                            <div class="col-12 form-group">
+                                <label class="form-label">
+                                    <i class="bi bi-credit-card"></i> Número de Tarjeta *
+                                </label>
+                                <input type="text" id="numeroTarjeta" name="numeroTarjeta" class="form-control"
+                                       placeholder="1234 5678 9012 3456" maxlength="19"
+                                       oninput="formatCardNumber(this)">
+                            </div>
+
+                            <div class="col-12 form-group">
+                                <label class="form-label">
+                                    <i class="bi bi-person"></i> Nombre del Titular *
+                                </label>
+                                <input type="text" name="nombreTitular" class="form-control"
+                                       placeholder="JUAN PEREZ" style="text-transform: uppercase;">
+                            </div>
+
+                            <div class="col-md-6 form-group">
+                                <label class="form-label">
+                                    <i class="bi bi-calendar"></i> Fecha de Vencimiento *
+                                </label>
+                                <input type="text" name="fechaVencimiento" class="form-control"
+                                       placeholder="MM/YY" maxlength="5"
+                                       oninput="formatExpiry(this)">
+                            </div>
+
+                            <div class="col-md-6 form-group">
+                                <label class="form-label">
+                                    <i class="bi bi-lock"></i> CVV *
+                                </label>
+                                <input type="text" name="cvv" class="form-control"
+                                       placeholder="123" maxlength="4">
+                            </div>
+                        </div>
+
+                        <!-- Vista previa de tarjeta -->
+                        <div class="card-preview">
+                            <div style="font-size: 0.9rem; opacity: 0.8;">Número de Tarjeta</div>
+                            <div class="card-number-display" id="cardPreview">•••• •••• •••• ••••</div>
+                            <div class="card-info">
+                                <div>
+                                    <div style="font-size: 0.8rem; opacity: 0.8;">Titular</div>
+                                    <div id="namePreview">TU NOMBRE</div>
+                                </div>
+                                <div>
+                                    <div style="font-size: 0.8rem; opacity: 0.8;">Vence</div>
+                                    <div id="expiryPreview">MM/YY</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Detalles Transferencia -->
+                    <div id="detalle-transferencia" class="payment-details">
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i>
+                            <strong>Instrucciones:</strong> Recibirás los datos bancarios para realizar tu transferencia después de confirmar el pedido.
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="bi bi-bank"></i> Banco
+                            </label>
+                            <select name="banco" class="form-select">
+                                <option value="">Selecciona tu banco</option>
+                                <option value="BBVA">BBVA</option>
+                                <option value="BANAMEX">Banamex</option>
+                                <option value="SANTANDER">Santander</option>
+                                <option value="BANORTE">Banorte</option>
+                                <option value="HSBC">HSBC</option>
+                                <option value="SCOTIABANK">Scotiabank</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Detalles PayPal -->
+                    <div id="detalle-paypal" class="payment-details">
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i>
+                            Serás redirigido a PayPal para completar tu pago de forma segura.
+                        </div>
+                    </div>
+
+                    <!-- Detalles OXXO -->
+                    <div id="detalle-oxxo" class="payment-details">
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i>
+                            Recibirás una ficha de pago para realizar tu pago en cualquier tienda OXXO.
+                        </div>
+                    </div>
+
+                    <div class="security-badge">
+                        <i class="bi bi-shield-check" style="font-size: 1.5rem;"></i>
+                        <span>Pago 100% seguro y encriptado</span>
+                    </div>
+                </div>
+
+                <!-- Notas adicionales -->
+                <div class="form-section mt-4">
+                    <h3 class="section-title">
+                        <i class="bi bi-chat-square-text"></i>
+                        Notas Adicionales (Opcional)
+                    </h3>
+                    <textarea name="notasCliente" class="form-control" rows="3"
+                              placeholder="¿Alguna instrucción especial para la entrega?"></textarea>
+                </div>
+
+                <!-- CSRF Token -->
+                <input type="hidden" name="_csrf" th:value="${_csrf?.token}">
+            </form>
+        </div>
+
+        <!-- Resumen del Pedido -->
+        <div class="order-summary">
+            <h3 class="section-title">
+                <i class="bi bi-receipt"></i>
+                Resumen del Pedido
+            </h3>
+
+            <!-- Lista de productos -->
+            <div class="mb-3">
+                <div class="cart-item" th:each="item : ${carrito}">
+                    <div class="cart-item-info">
+                        <div class="cart-item-name" th:text="${item.producto.nombre}">Supra MK4</div>
+                        <div class="cart-item-quantity">
+                            Cantidad: <span th:text="${item.cantidad}">1</span>
+                        </div>
+                    </div>
+                    <div class="cart-item-price">
+                        $<span th:text="${#numbers.formatDecimal(item.producto.precio * item.cantidad, 1, 2)}">1,458,900.00</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Totales -->
+            <div class="summary-item">
+                <span class="summary-label">Subtotal:</span>
+                <span class="summary-value">$<span th:text="${#numbers.formatDecimal(subtotal, 1, 2)}">0.00</span></span>
+            </div>
+
+            <div class="summary-item">
+                <span class="summary-label">Envío:</span>
+                <span class="summary-value">$<span th:text="${#numbers.formatDecimal(costoEnvio, 1, 2)}">500.00</span></span>
+            </div>
+
+            <div class="summary-item">
+                <span class="summary-label">Descuento:</span>
+                <span class="summary-value text-success">-$<span th:text="${#numbers.formatDecimal(descuento, 1, 2)}">0.00</span></span>
+            </div>
+
+            <div class="summary-total">
+                <div class="summary-item">
+                    <span class="summary-label">Total a Pagar:</span>
+                    <span class="summary-value">$<span th:text="${#numbers.formatDecimal(total, 1, 2)}">0.00</span></span>
+                </div>
+            </div>
+
+            <button type="submit" form="checkoutForm" class="btn-submit">
+                <i class="bi bi-lock"></i> Confirmar Pedido
+            </button>
+
+            <div class="text-center mt-3">
+                <small class="text-muted">
+                    Al confirmar aceptas nuestros
+                    <a href="/terminos" style="color: #667eea;">términos y condiciones</a>
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Seleccionar método de pago
+    function selectPayment(type) {
+        // Actualizar UI
+        document.querySelectorAll('.payment-method').forEach(el => el.classList.remove('active'));
+        event.currentTarget.classList.add('active');
+
+        // Actualizar radio
+        event.currentTarget.querySelector('input[type="radio"]').checked = true;
+
+        // Mostrar detalles correspondientes
+        document.querySelectorAll('.payment-details').forEach(el => el.classList.remove('active'));
+        document.getElementById('detalle-' + type)?.classList.add('active');
+    }
+
+    // Formatear número de tarjeta
+    function formatCardNumber(input) {
+        let value = input.value.replace(/\s/g, '');
+        let formatted = value.match(/.{1,4}/g)?.join(' ') || value;
+        input.value = formatted;
+
+        // Actualizar preview
+        document.getElementById('cardPreview').textContent =
+            formatted || '•••• •••• •••• ••••';
+    }
+
+    // Formatear fecha de vencimiento
+    function formatExpiry(input) {
+        let value = input.value.replace(/\D/g, '');
+        if (value.length >= 2) {
+            value = value.slice(0, 2) + '/' + value.slice(2, 4);
+        }
+        input.value = value;
+
+        // Actualizar preview
+        document.getElementById('expiryPreview').textContent = value || 'MM/YY';
+    }
+
+    // Actualizar nombre en preview
+    document.querySelector('input[name="nombreTitular"]')?.addEventListener('input', function(e) {
+        document.getElementById('namePreview').textContent =
+            e.target.value.toUpperCase() || 'TU NOMBRE';
+    });
+
+    // Validación antes de enviar
+    document.getElementById('checkoutForm').addEventListener('submit', function(e) {
+        const metodoPago = document.querySelector('input[name="metodoPago"]:checked').value;
+
+        if (metodoPago === 'TARJETA_CREDITO' || metodoPago === 'TARJETA_DEBITO') {
+            const numero = document.getElementById('numeroTarjeta').value.replace(/\s/g, '');
+            if (numero.length < 13) {
+                e.preventDefault();
+                alert('Por favor ingresa un número de tarjeta válido');
+                return false;
+            }
+        }
+
+        return true;
+    });
+</script>
+
+</body>
+</html>
