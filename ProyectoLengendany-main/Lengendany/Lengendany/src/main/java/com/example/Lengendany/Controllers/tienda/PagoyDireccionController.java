@@ -19,6 +19,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
@@ -43,9 +44,6 @@ public class PagoyDireccionController {
      */
     @GetMapping
     public String mostrarCheckout(Model model, Authentication auth) {
-        System.out.println("═══════════════════════════════════════════");
-        System.out.println("🛒 ACCEDIENDO A CHECKOUT");
-        System.out.println("═══════════════════════════════════════════");
 
         try {
             if (auth == null || !auth.isAuthenticated()) {
@@ -76,10 +74,10 @@ public class PagoyDireccionController {
             BigDecimal costoEnvio = new BigDecimal("500.00");
             BigDecimal descuento = new BigDecimal("0.00");
             BigDecimal total = subtotal.add(costoEnvio).subtract(descuento);
+;
 
-            System.out.println(" Subtotal: $" + subtotal);
-            System.out.println(" Costo Envío: $" + costoEnvio);
-            System.out.println(" Total: $" + total);
+            List<Pedido> historialPedidos = pedidoService.obtenerDireccionesPorUsuarioId(usuario.getId());
+            model.addAttribute("direccionesGuardadas",historialPedidos);
 
             model.addAttribute("carrito", carrito);
             model.addAttribute("subtotal", subtotal);
@@ -87,10 +85,6 @@ public class PagoyDireccionController {
             model.addAttribute("descuento", descuento);
             model.addAttribute("total", total);
             model.addAttribute("usuario", usuario);
-
-            System.out.println(" Renderizando: tienda/PagoyDireccion");
-            System.out.println("═══════════════════════════════════════════");
-
             return "tienda/PagoyDireccion";
 
         } catch (Exception e) {
@@ -99,14 +93,11 @@ public class PagoyDireccionController {
             System.err.println("═══════════════════════════════════════════");
             System.err.println("Mensaje: " + e.getMessage());
             e.printStackTrace();
-            System.err.println("═══════════════════════════════════════════");
             return "redirect:/carrito?error=checkout";
         }
     }
 
-    /**
-     * Procesar el pedido
-     */
+
     @PostMapping("/pedido/crear")
     public String crearPedido(
             @RequestParam String direccionNombre,
@@ -129,9 +120,6 @@ public class PagoyDireccionController {
             Authentication auth,
             RedirectAttributes redirectAttributes) {
 
-        System.out.println("═══════════════════════════════════════════");
-        System.out.println(" PROCESANDO PEDIDO");
-        System.out.println("═══════════════════════════════════════════");
 
         try {
             if (auth == null || !auth.isAuthenticated()) {

@@ -21,4 +21,6 @@ public interface PedidoRepository extends JpaRepository<Pedido, Long> {
 
     // Buscar pedidos de un usuario por estado
     List<Pedido> findByUsuarioIdAndEstado(Long usuarioId, String estado);
+
+    List<Pedido> findByUsuarioId (Long usuarioId);
 }

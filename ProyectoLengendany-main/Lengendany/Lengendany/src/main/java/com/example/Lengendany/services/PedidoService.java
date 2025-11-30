@@ -33,16 +33,61 @@ public class PedidoService {
         return pedidoRepository.save(pedido);
     }
 
-    /**
-     * Obtener pedido por ID
-     */
+    // ═══════════════════════════════════════════════════════════
+    // ⭐⭐⭐ MÉTODO CORREGIDO: FILTRO DE DIRECCIONES DUPLICADAS ⭐⭐⭐
+    // ═══════════════════════════════════════════════════════════
+    public List<Pedido> obtenerDireccionesPorUsuarioId(Long usuarioId) {
+        // 1. Traemos todo el historial de la base de datos
+        List<Pedido> historialCompleto = pedidoRepository.findByUsuarioIdOrderByFechaPedidoDesc(usuarioId);
+
+        System.out.println("--- 🔍 INICIANDO FILTRO DE DIRECCIONES PARA USUARIO " + usuarioId + " ---");
+        System.out.println("Total de pedidos en historial: " + historialCompleto.size());
+
+        List<Pedido> direccionesUnicas = new ArrayList<>();
+        Set<String> firmasVistas = new HashSet<>();
+
+        for (Pedido p : historialCompleto) {
+            // Aseguramos que no haya nulos
+            String calle = p.getDireccionCalle() != null ? p.getDireccionCalle() : "";
+            String num = p.getDireccionNumExt() != null ? p.getDireccionNumExt() : "";
+            String cp = p.getDireccionCp() != null ? p.getDireccionCp() : ""; // Ojo: getDireccionCp (minúscula)
+            String col = p.getDireccionColonia() != null ? p.getDireccionColonia() : "";
+            String ciudad = p.getDireccionCiudad() != null ? p.getDireccionCiudad() : "";
+
+            // CREAMOS LA FIRMA ÚNICA
+            // Concatenamos todo, convertimos a minúsculas y quitamos TODOS los espacios
+            String firma = (calle + "|" + num + "|" + cp + "|" + col + "|" + ciudad)
+                    .toLowerCase()
+                    .replace(" ", "")
+                    .trim();
+
+            if (!firmasVistas.contains(firma)) {
+                direccionesUnicas.add(p);
+                firmasVistas.add(firma);
+                System.out.println("   ✅ AGREGADA: " + firma);
+            } else {
+                System.out.println("   ❌ DUPLICADA (IGNORADA): " + firma);
+            }
+        }
+
+        System.out.println("Total direcciones visuales: " + direccionesUnicas.size());
+        System.out.println("-----------------------------------------------------");
+
+        return direccionesUnicas;
+    }
+    // ═══════════════════════════════════════════════════════════
+
+    public List<Pedido> obtenerDirecciones(Long usuarioId) {
+        return pedidoRepository.findByUsuarioId(usuarioId);
+    }
+
     public Pedido obtenerPedidoPorId(Long id) {
         Optional<Pedido> pedido = pedidoRepository.findById(id);
         return pedido.orElse(null);
     }
 
     /**
-     * Obtener pedidos de un usuario
+     * Obtener pedidos de un usuario (Historial completo sin filtrar)
      */
     public List<Pedido> obtenerPedidosPorUsuario(Long usuarioId) {
         return pedidoRepository.findByUsuarioIdOrderByFechaPedidoDesc(usuarioId);
@@ -111,9 +156,6 @@ public class PedidoService {
     //  MÉTRICAS POR USUARIO
     // ═══════════════════════════════════════════════════════════
 
-    /**
-     * Calcular total gastado por usuario
-     */
     public BigDecimal calcularTotalGastado(Long usuarioId) {
         List<Pedido> pedidos = pedidoRepository.findByUsuarioIdOrderByFechaPedidoDesc(usuarioId);
         return pedidos.stream()
@@ -121,16 +163,10 @@ public class PedidoService {
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
-    /**
-     * Contar pedidos de un usuario
-     */
     public Long contarPedidos(Long usuarioId) {
         return (long) pedidoRepository.findByUsuarioIdOrderByFechaPedidoDesc(usuarioId).size();
     }
 
-    /**
-     * Calcular promedio por pedido
-     */
     public BigDecimal calcularPromedioPorPedido(Long usuarioId) {
         List<Pedido> pedidos = pedidoRepository.findByUsuarioIdOrderByFechaPedidoDesc(usuarioId);
         if (pedidos.isEmpty()) {
@@ -142,9 +178,6 @@ public class PedidoService {
         return total.divide(BigDecimal.valueOf(pedidos.size()), 2, RoundingMode.HALF_UP);
     }
 
-    /**
-     * Obtener compras por mes (por usuario)
-     */
     public List<Object[]> obtenerComprasPorMes(Long usuarioId) {
         List<Pedido> pedidos = pedidoRepository.findByUsuarioIdOrderByFechaPedidoDesc(usuarioId);
 
@@ -164,9 +197,6 @@ public class PedidoService {
         return resultado;
     }
 
-    /**
-     * Obtener productos más comprados (por usuario)
-     */
     public List<Object[]> obtenerProductosMasComprados(Long usuarioId, int limite) {
         List<Pedido> pedidos = pedidoRepository.findByUsuarioIdOrderByFechaPedidoDesc(usuarioId);
 
@@ -194,9 +224,6 @@ public class PedidoService {
     // MÉTRICAS GLOBALES PARA ADMIN
     // ═══════════════════════════════════════════════════════════
 
-    /**
-     * Calcular total gastado GLOBAL (todos los pedidos del sistema)
-     */
     public BigDecimal calcularTotalGastadoGlobal() {
         List<Pedido> todosPedidos = pedidoRepository.findAll();
         return todosPedidos.stream()
@@ -204,16 +231,10 @@ public class PedidoService {
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
-    /**
-     * Contar TODOS los pedidos del sistema
-     */
     public Long contarPedidosGlobal() {
         return pedidoRepository.count();
     }
 
-    /**
-     * Calcular promedio GLOBAL por pedido
-     */
     public BigDecimal calcularPromedioGlobal() {
         List<Pedido> todosPedidos = pedidoRepository.findAll();
         if (todosPedidos.isEmpty()) {
@@ -225,9 +246,6 @@ public class PedidoService {
         return total.divide(BigDecimal.valueOf(todosPedidos.size()), 2, RoundingMode.HALF_UP);
     }
 
-    /**
-     * Obtener compras por mes GLOBALES
-     */
     public List<Object[]> obtenerComprasPorMesGlobal() {
         List<Pedido> todosPedidos = pedidoRepository.findAll();
 
@@ -247,9 +265,6 @@ public class PedidoService {
         return resultado;
     }
 
-    /**
-     * Obtener productos más comprados GLOBALES
-     */
     public List<Object[]> obtenerProductosMasCompradosGlobal(int limite) {
         List<Pedido> todosPedidos = pedidoRepository.findAll();
 
@@ -273,13 +288,6 @@ public class PedidoService {
                 .collect(Collectors.toList());
     }
 
-    // ═══════════════════════════════════════════════════════════
-    // NUEVAS GRÁFICAS - PRODUCTOS POR CATEGORÍA, VENTAS POR USUARIO, PROYECCIÓN
-    // ═══════════════════════════════════════════════════════════
-
-    /**
-     * Obtener productos por categoría
-     */
     public List<Object[]> obtenerProductosPorCategoriaGlobal() {
         List<Pedido> todosPedidos = pedidoRepository.findAll();
 
@@ -303,10 +311,6 @@ public class PedidoService {
                 .collect(Collectors.toList());
     }
 
-    /**
-     * Método auxiliar para extraer categoría del producto
-     * PERSONALIZA esta lógica según tus productos reales
-     */
     private String extraerCategoria(Producto producto) {
         if (producto == null || producto.getNombre() == null) {
             return "Sin Categoría";
@@ -315,7 +319,6 @@ public class PedidoService {
         String nombre = producto.getNombre().toLowerCase();
         String sku = producto.getSku() != null ? producto.getSku().toUpperCase() : "";
 
-        // PERSONALIZA estas categorías según tus productos
         if (nombre.contains("playera") || nombre.contains("camisa") || nombre.contains("polo")) {
             return "Playeras";
         } else if (nombre.contains("sudadera") || nombre.contains("hoodie")) {
@@ -337,9 +340,6 @@ public class PedidoService {
         }
     }
 
-    /**
-     * Obtener ventas por usuario (Top usuarios que más han comprado)
-     */
     public List<Object[]> obtenerVentasPorUsuarioGlobal(int limite) {
         List<Pedido> todosPedidos = pedidoRepository.findAll();
 
@@ -355,7 +355,6 @@ public class PedidoService {
                     ventasPorUsuario.getOrDefault(usuarioId, BigDecimal.ZERO).add(total)
             );
 
-            // Guardar nombre del usuario (tomamos el nombre de dirección)
             if (!nombreUsuarios.containsKey(usuarioId)) {
                 nombreUsuarios.put(usuarioId, pedido.getDireccionNombre());
             }
@@ -371,11 +370,6 @@ public class PedidoService {
                 .collect(Collectors.toList());
     }
 
-    /**
-     * Calcular proyección de ventas basada en el promedio de los últimos meses
-     * @param mesesHistorico Número de meses históricos a considerar
-     * @param mesesProyeccion Número de meses a proyectar
-     */
     public Map<String, Object> calcularProyeccionVentasGlobal(int mesesHistorico, int mesesProyeccion) {
         List<Pedido> todosPedidos = pedidoRepository.findAll();
 
@@ -387,11 +381,9 @@ public class PedidoService {
             );
         }
 
-        // Obtener fecha actual
         LocalDateTime ahora = LocalDateTime.now();
         LocalDateTime fechaInicio = ahora.minusMonths(mesesHistorico);
 
-        // Filtrar pedidos de los últimos N meses
         List<Pedido> pedidosRecientes = todosPedidos.stream()
                 .filter(p -> p.getFechaPedido().isAfter(fechaInicio))
                 .collect(Collectors.toList());
@@ -404,7 +396,6 @@ public class PedidoService {
             );
         }
 
-        // Calcular promedio mensual
         Map<String, BigDecimal> ventasPorMes = pedidosRecientes.stream()
                 .collect(Collectors.groupingBy(
                         p -> p.getFechaPedido().format(DateTimeFormatter.ofPattern("yyyy-MM")),
@@ -418,7 +409,6 @@ public class PedidoService {
                 .reduce(BigDecimal.ZERO, BigDecimal::add)
                 .divide(BigDecimal.valueOf(ventasPorMes.size()), 2, RoundingMode.HALF_UP);
 
-        // Calcular tendencia (crecimiento)
         List<BigDecimal> valores = new ArrayList<>(ventasPorMes.values());
         BigDecimal tendencia = BigDecimal.ZERO;
 
@@ -440,11 +430,9 @@ public class PedidoService {
             }
         }
 
-        // Generar proyección
         List<Object[]> proyeccion = new ArrayList<>();
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMM yyyy", new Locale("es", "ES"));
 
-        // Agregar datos históricos
         for (int i = mesesHistorico - 1; i >= 0; i--) {
             LocalDateTime mes = ahora.minusMonths(i);
             String mesFormato = mes.format(formatter);
@@ -454,7 +442,6 @@ public class PedidoService {
             proyeccion.add(new Object[]{mesFormato, valor, "Histórico"});
         }
 
-        // Agregar proyecciones futuras
         BigDecimal factorCrecimiento = BigDecimal.ONE.add(
                 tendencia.divide(new BigDecimal("100"), 4, RoundingMode.HALF_UP)
         );

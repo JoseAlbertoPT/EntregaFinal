@@ -82,7 +82,6 @@
             <scope>test</scope>
         </dependency>
 
-        <!-- ✅ APACHE POI - Para generar archivos Excel -->
         <dependency>
             <groupId>org.apache.poi</groupId>
             <artifactId>poi</artifactId>

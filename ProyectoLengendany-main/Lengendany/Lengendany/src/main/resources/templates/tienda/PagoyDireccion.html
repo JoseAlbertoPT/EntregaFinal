@@ -119,6 +119,35 @@
             box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
         }
 
+        /* --- ESTILOS PARA TARJETAS DE DIRECCIÓN --- */
+        .address-card {
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 10px;
+        }
+        .address-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            border-color: #b0b0b0;
+        }
+        .address-card.selected {
+            border-color: #667eea;
+            background-color: #f3f4fd;
+            position: relative;
+        }
+        .address-card.selected::after {
+            content: '\f26e'; /* Icono check bootstrap */
+            font-family: 'bootstrap-icons';
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            color: #667eea;
+            font-weight: bold;
+        }
+        /* ------------------------------------------------ */
+
         .payment-methods {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
@@ -314,13 +343,11 @@
 <body>
 
 <div class="checkout-container">
-    <!-- Header -->
     <div class="checkout-header">
         <h1>Finalizar Compra</h1>
         <p>Completa tu información para recibir tu auto</p>
     </div>
 
-    <!-- Steps -->
     <div class="checkout-steps">
         <div class="step active">
             <div class="step-number">1</div>
@@ -336,13 +363,61 @@
         </div>
     </div>
 
-    <!-- Contenido -->
     <div class="checkout-content">
-        <!-- Formularios -->
-        <div>
-            <!--  ACCIÓN CORREGIDA DEL FORMULARIO -->
+
+        <div class="form-wrapper">
+
+            <div class="form-section mb-4" th:if="${not #lists.isEmpty(direccionesGuardadas)}">
+                <h3 class="section-title"><i class="bi bi-clock-history"></i> Mis Direcciones</h3>
+
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="card h-100 address-card text-center d-flex align-items-center justify-content-center p-3"
+                             id="card-nueva"
+                             onclick="seleccionarNueva()">
+                            <div class="card-body">
+                                <i class="bi bi-plus-circle-dotted fs-1 text-muted"></i>
+                                <h6 class="mt-2" style="color:#667eea;">Nueva Dirección</h6>
+                                <small class="text-muted">Llenar manualmente</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4" th:each="pedido, iterStat : ${direccionesGuardadas}">
+                        <div class="card h-100 address-card p-2"
+                             th:id="'card-' + ${iterStat.index}"
+                             onclick="seleccionarExistente(this)"
+                             th:data-nombre="${pedido.direccionNombre}"
+                             th:data-tel="${pedido.direccionTelefono}"
+                             th:data-calle="${pedido.direccionCalle}"
+                             th:data-ext="${pedido.direccionNumExt}"
+                             th:data-int="${pedido.direccionNumInt}"
+                             th:data-col="${pedido.direccionColonia}"
+                             th:data-ciudad="${pedido.direccionCiudad}"
+                             th:data-estado="${pedido.direccionEstado}"
+                             th:data-cp="${pedido.direccionCp}"
+                             th:data-ref="${pedido.direccionReferencias}">
+
+                            <div class="card-body">
+                                <h6 class="card-title fw-bold" th:text="${pedido.direccionNombre}">Nombre</h6>
+                                <p class="card-text small mb-1">
+                                    <span th:text="${pedido.direccionCalle}">Calle</span> #<span th:text="${pedido.direccionNumExt}">123</span>
+                                </p>
+                                <p class="card-text small mb-1 text-muted">
+                                    <span th:text="${pedido.direccionColonia}">Col</span>,
+                                    <span th:text="${pedido.direccionCiudad}">Cd</span>
+                                </p>
+                                <span class="badge bg-light text-dark border">
+                                    CP: <span th:text="${pedido.direccionCp}">00000</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <form id="checkoutForm" method="POST" th:action="@{/checkout/pedido/crear}">
-                <!-- Sección Dirección de Envío -->
+
                 <div class="form-section">
                     <h3 class="section-title">
                         <i class="bi bi-geo-alt-fill"></i>
@@ -351,84 +426,58 @@
 
                     <div class="row">
                         <div class="col-md-6 form-group">
-                            <label class="form-label">
-                                <i class="bi bi-person"></i> Nombre Completo *
-                            </label>
-                            <input type="text" name="direccionNombre" class="form-control" required
-                                   placeholder="Juan Pérez García">
+                            <label class="form-label"><i class="bi bi-person"></i> Nombre Completo *</label>
+                            <input type="text" id="txtNombre" name="direccionNombre" class="form-control" required placeholder="Juan Pérez García">
                         </div>
 
                         <div class="col-md-6 form-group">
-                            <label class="form-label">
-                                <i class="bi bi-telephone"></i> Teléfono *
-                            </label>
-                            <input type="tel" name="direccionTelefono" class="form-control" required
-                                   placeholder="777-123-4567">
+                            <label class="form-label"><i class="bi bi-telephone"></i> Teléfono *</label>
+                            <input type="tel" id="txtTelefono" name="direccionTelefono" class="form-control" required placeholder="777-123-4567">
                         </div>
 
                         <div class="col-md-8 form-group">
-                            <label class="form-label">
-                                <i class="bi bi-signpost"></i> Calle *
-                            </label>
-                            <input type="text" name="direccionCalle" class="form-control" required
-                                   placeholder="Av. Morelos Sur">
+                            <label class="form-label"><i class="bi bi-signpost"></i> Calle *</label>
+                            <input type="text" id="txtCalle" name="direccionCalle" class="form-control" required placeholder="Av. Morelos Sur">
                         </div>
 
                         <div class="col-md-2 form-group">
                             <label class="form-label">Núm. Ext *</label>
-                            <input type="text" name="direccionNumExt" class="form-control" required
-                                   placeholder="123">
+                            <input type="text" id="txtNumExt" name="direccionNumExt" class="form-control" required placeholder="123">
                         </div>
 
                         <div class="col-md-2 form-group">
                             <label class="form-label">Núm. Int</label>
-                            <input type="text" name="direccionNumInt" class="form-control"
-                                   placeholder="A">
+                            <input type="text" id="txtNumInt" name="direccionNumInt" class="form-control" placeholder="A">
                         </div>
 
                         <div class="col-md-6 form-group">
-                            <label class="form-label">
-                                <i class="bi bi-building"></i> Colonia *
-                            </label>
-                            <input type="text" name="direccionColonia" class="form-control" required
-                                   placeholder="Las Palmas">
+                            <label class="form-label"><i class="bi bi-building"></i> Colonia *</label>
+                            <input type="text" id="txtColonia" name="direccionColonia" class="form-control" required placeholder="Las Palmas">
                         </div>
 
                         <div class="col-md-6 form-group">
-                            <label class="form-label">
-                                <i class="bi bi-geo"></i> Ciudad *
-                            </label>
-                            <input type="text" name="direccionCiudad" class="form-control" required
-                                   placeholder="Cuernavaca">
+                            <label class="form-label"><i class="bi bi-geo"></i> Ciudad *</label>
+                            <input type="text" id="txtCiudad" name="direccionCiudad" class="form-control" required placeholder="Cuernavaca">
                         </div>
 
                         <div class="col-md-6 form-group">
-                            <label class="form-label">
-                                <i class="bi bi-map"></i> Estado *
-                            </label>
-                            <input type="text" name="direccionEstado" class="form-control" required
-                                   placeholder="Morelos">
+                            <label class="form-label"><i class="bi bi-map"></i> Estado *</label>
+                            <input type="text" id="txtEstado" name="direccionEstado" class="form-control" required placeholder="Morelos">
                         </div>
 
                         <div class="col-md-6 form-group">
-                            <label class="form-label">
-                                <i class="bi bi-mailbox"></i> Código Postal *
-                            </label>
-                            <input type="text" name="direccionCP" class="form-control" required
-                                   placeholder="62000" maxlength="5">
+                            <label class="form-label"><i class="bi bi-mailbox"></i> Código Postal *</label>
+                            <input type="text" id="txtCP" name="direccionCP" class="form-control" required placeholder="62000" maxlength="5">
                         </div>
 
                         <div class="col-12 form-group">
-                            <label class="form-label">
-                                <i class="bi bi-chat-left-text"></i> Referencias (Opcional)
-                            </label>
-                            <textarea name="direccionReferencias" class="form-control" rows="2"
-                                      placeholder="Casa color azul, esquina con Juárez"></textarea>
+                            <label class="form-label"><i class="bi bi-chat-left-text"></i> Referencias (Opcional)</label>
+                            <textarea id="txtRef" name="direccionReferencias" class="form-control" rows="2" placeholder="Casa color azul, esquina con Juárez"></textarea>
                         </div>
                     </div>
                 </div>
 
-                <!-- Sección Método de Pago -->
+
                 <div class="form-section mt-4">
                     <h3 class="section-title">
                         <i class="bi bi-credit-card"></i>
@@ -461,7 +510,6 @@
                         </div>
                     </div>
 
-                    <!-- Detalles Tarjeta -->
                     <div id="detalle-tarjeta" class="payment-details active">
                         <div class="row">
                             <div class="col-12 form-group">
@@ -499,7 +547,6 @@
                             </div>
                         </div>
 
-                        <!-- Vista previa de tarjeta -->
                         <div class="card-preview">
                             <div style="font-size: 0.9rem; opacity: 0.8;">Número de Tarjeta</div>
                             <div class="card-number-display" id="cardPreview">•••• •••• •••• ••••</div>
@@ -516,7 +563,6 @@
                         </div>
                     </div>
 
-                    <!-- Detalles Transferencia -->
                     <div id="detalle-transferencia" class="payment-details">
                         <div class="alert alert-info">
                             <i class="bi bi-info-circle"></i>
@@ -539,7 +585,6 @@
                         </div>
                     </div>
 
-                    <!-- Detalles PayPal -->
                     <div id="detalle-paypal" class="payment-details">
                         <div class="alert alert-info">
                             <i class="bi bi-info-circle"></i>
@@ -547,7 +592,6 @@
                         </div>
                     </div>
 
-                    <!-- Detalles OXXO -->
                     <div id="detalle-oxxo" class="payment-details">
                         <div class="alert alert-info">
                             <i class="bi bi-info-circle"></i>
@@ -561,7 +605,6 @@
                     </div>
                 </div>
 
-                <!-- Notas adicionales -->
                 <div class="form-section mt-4">
                     <h3 class="section-title">
                         <i class="bi bi-chat-square-text"></i>
@@ -571,34 +614,30 @@
                               placeholder="¿Alguna instrucción especial para la entrega?"></textarea>
                 </div>
 
-                <!-- CSRF Token -->
                 <input type="hidden" name="_csrf" th:value="${_csrf?.token}">
             </form>
         </div>
 
-        <!-- Resumen del Pedido -->
         <div class="order-summary">
             <h3 class="section-title">
                 <i class="bi bi-receipt"></i>
                 Resumen del Pedido
             </h3>
 
-            <!-- Lista de productos -->
             <div class="mb-3">
                 <div class="cart-item" th:each="item : ${carrito}">
                     <div class="cart-item-info">
-                        <div class="cart-item-name" th:text="${item.producto.nombre}">Supra MK4</div>
+                        <div class="cart-item-name" th:text="${item.producto.nombre}">Producto</div>
                         <div class="cart-item-quantity">
                             Cantidad: <span th:text="${item.cantidad}">1</span>
                         </div>
                     </div>
                     <div class="cart-item-price">
-                        $<span th:text="${#numbers.formatDecimal(item.producto.precio * item.cantidad, 1, 2)}">1,458,900.00</span>
+                        $<span th:text="${#numbers.formatDecimal(item.producto.precio * item.cantidad, 1, 2)}">0.00</span>
                     </div>
                 </div>
             </div>
 
-            <!-- Totales -->
             <div class="summary-item">
                 <span class="summary-label">Subtotal:</span>
                 <span class="summary-value">$<span th:text="${#numbers.formatDecimal(subtotal, 1, 2)}">0.00</span></span>
@@ -606,7 +645,7 @@
 
             <div class="summary-item">
                 <span class="summary-label">Envío:</span>
-                <span class="summary-value">$<span th:text="${#numbers.formatDecimal(costoEnvio, 1, 2)}">500.00</span></span>
+                <span class="summary-value">$<span th:text="${#numbers.formatDecimal(costoEnvio, 1, 2)}">0.00</span></span>
             </div>
 
             <div class="summary-item">
@@ -637,53 +676,94 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-    // Seleccionar método de pago
+    // ============================================
+    // LOGICA DE DIRECCIONES (USANDO DATASET)
+    // ============================================
+
+    function limpiarSeleccionVisual() {
+        document.querySelectorAll('.address-card').forEach(card => {
+            card.classList.remove('selected');
+        });
+    }
+
+    function seleccionarNueva() {
+        limpiarSeleccionVisual();
+        document.getElementById('card-nueva').classList.add('selected');
+
+        // Limpiamos los inputs
+        document.getElementById('txtNombre').value = '';
+        document.getElementById('txtTelefono').value = '';
+        document.getElementById('txtCalle').value = '';
+        document.getElementById('txtNumExt').value = '';
+        document.getElementById('txtNumInt').value = '';
+        document.getElementById('txtColonia').value = '';
+        document.getElementById('txtCiudad').value = '';
+        document.getElementById('txtEstado').value = '';
+        document.getElementById('txtCP').value = '';
+        document.getElementById('txtRef').value = '';
+
+        document.getElementById('txtNombre').focus();
+    }
+
+    function seleccionarExistente(elemento) {
+        limpiarSeleccionVisual();
+        // 1. Efecto Visual
+        elemento.classList.add('selected');
+
+        // 2. Extracción de datos usando DATASET
+        // Esto lee los th:data-cp, th:data-calle, etc.
+        const d = elemento.dataset;
+
+        // 3. Asignación al formulario
+        document.getElementById('txtNombre').value = d.nombre || '';
+        document.getElementById('txtTelefono').value = d.tel || '';
+        document.getElementById('txtCalle').value = d.calle || '';
+        document.getElementById('txtNumExt').value = d.ext || '';
+        document.getElementById('txtNumInt').value = d.int || '';
+        document.getElementById('txtColonia').value = d.col || '';
+        document.getElementById('txtCiudad').value = d.ciudad || '';
+        document.getElementById('txtEstado').value = d.estado || '';
+        document.getElementById('txtCP').value = d.cp || ''; // Aquí el dataset.cp llena el input con name="direccionCp"
+        document.getElementById('txtRef').value = d.ref || '';
+
+        // Scroll suave hacia el formulario
+        document.getElementById('checkoutForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    // ============================================
+    // LOGICA DE PAGOS (EXISTENTE)
+    // ============================================
+
     function selectPayment(type) {
-        // Actualizar UI
         document.querySelectorAll('.payment-method').forEach(el => el.classList.remove('active'));
         event.currentTarget.classList.add('active');
-
-        // Actualizar radio
         event.currentTarget.querySelector('input[type="radio"]').checked = true;
-
-        // Mostrar detalles correspondientes
         document.querySelectorAll('.payment-details').forEach(el => el.classList.remove('active'));
         document.getElementById('detalle-' + type)?.classList.add('active');
     }
 
-    // Formatear número de tarjeta
     function formatCardNumber(input) {
         let value = input.value.replace(/\s/g, '');
         let formatted = value.match(/.{1,4}/g)?.join(' ') || value;
         input.value = formatted;
-
-        // Actualizar preview
-        document.getElementById('cardPreview').textContent =
-            formatted || '•••• •••• •••• ••••';
+        document.getElementById('cardPreview').textContent = formatted || '•••• •••• •••• ••••';
     }
 
-    // Formatear fecha de vencimiento
     function formatExpiry(input) {
         let value = input.value.replace(/\D/g, '');
         if (value.length >= 2) {
             value = value.slice(0, 2) + '/' + value.slice(2, 4);
         }
         input.value = value;
-
-        // Actualizar preview
         document.getElementById('expiryPreview').textContent = value || 'MM/YY';
     }
 
-    // Actualizar nombre en preview
     document.querySelector('input[name="nombreTitular"]')?.addEventListener('input', function(e) {
-        document.getElementById('namePreview').textContent =
-            e.target.value.toUpperCase() || 'TU NOMBRE';
+        document.getElementById('namePreview').textContent = e.target.value.toUpperCase() || 'TU NOMBRE';
     });
 
-    // Validación antes de enviar
     document.getElementById('checkoutForm').addEventListener('submit', function(e) {
         const metodoPago = document.querySelector('input[name="metodoPago"]:checked').value;
-
         if (metodoPago === 'TARJETA_CREDITO' || metodoPago === 'TARJETA_DEBITO') {
             const numero = document.getElementById('numeroTarjeta').value.replace(/\s/g, '');
             if (numero.length < 13) {
@@ -692,7 +772,6 @@
                 return false;
             }
         }
-
         return true;
     });
 </script>
